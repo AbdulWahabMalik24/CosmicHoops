@@ -1,2 +1,233 @@
-# CosmicHoops
-VR basketball game for Meta Quest with locomotion experiments (Godot / OpenXR)
+# Cosmic Hoops
+
+A short, arcade-style **VR basketball game set in space** for the Meta Quest. You get 60 seconds per round to score as many baskets as you can, and every round changes the physics (low gravity, a drifting hoop) so you have to adjust each shot.
+
+> **Status: pre-alpha, MVP in progress.** Target: a playable MVP on **Wed, Dec 16, 2026**. Anything marked *planned* below is not built yet. The full plan is in the Product Requirements Document (PRD).
+
+| | |
+|---|---|
+| **Platform** | Meta Quest 2 (also installs on Quest 3 / 3S / Pro) |
+| **Engine** | Godot 4.7, OpenXR, Mobile renderer |
+| **Language** | GDScript |
+| **Team** | Abdul Malik, Alex Dueppen, Will Peters |
+
+## Contents
+
+- [The game](#the-game)
+- [MVP checklist](#mvp-checklist)
+- [Controls](#controls-planned)
+- [Getting started](#getting-started)
+- [Building for Quest](#building-for-quest)
+- [Project structure](#project-structure)
+- [Architecture](#architecture)
+- [Testing](#testing)
+- [Team and workflow](#team-and-workflow)
+- [Roadmap](#roadmap)
+- [Known risks and open decisions](#known-risks-and-open-decisions)
+- [Credits and third-party assets](#credits-and-third-party-assets)
+
+## The game
+
+**Goal:** Score as many baskets as possible before the timer runs out, then beat your best score.
+
+A session is three rounds of 60 seconds, about 4 minutes in total:
+
+`Start screen` > `Countdown` > `Round 1` > `Round summary` > `Round 2` > `Round 3` > `Final screen` (score, best score, Play Again)
+
+| Round | Name | Ball gravity | Hoop | Priority |
+|---|---|---|---|---|
+| 1 | Home Court | 1.0 | Fixed | Must have |
+| 2 | Moon Shot | 0.4 | Fixed | Must have |
+| 3 | Drifting Hoop | 0.7 | Slides side to side (about 1.5 m, 0.5 m/s) | Should have |
+| Stretch | Cosmic Wind | 1.0 | Fixed, a sideways force pushes the ball in flight | If time allows |
+
+**Rules**
+
+- 1 point per basket. A basket counts only when the ball passes down through the hoop and is not being held.
+- A rack holds 6 balls. Thrown balls return to the rack on their own, so you never run out.
+- A scripted "alien score to beat" is shown each round (*planned, should have*). There is no AI opponent in the MVP.
+
+## MVP checklist
+
+Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
+
+**Game loop and state (Alex)**
+
+- [ ] State machine: Menu, Countdown, Playing, RoundSummary, Final
+- [ ] 60 s round timer and score counter
+- [ ] Rounds driven by `RoundConfig` data
+- [ ] Restart from the final screen and the pause menu
+- [ ] Best score for the session (saved to disk is *should have*)
+
+**Balls and interaction (Alex)**
+
+- [ ] Ball rack with 6 balls
+- [ ] Grab with a Go-Go hand, release to throw
+- [ ] Ball return and respawn (no soft locks)
+
+**Hoop, scoring and challenges (Will)**
+
+- [ ] Hoop with rim, backboard and two scoring sensors
+- [ ] Per-round gravity modifier
+- [ ] Moving hoop (*should have*)
+
+**Player and locomotion (Abdul)**
+
+- [ ] Main scene inheriting `root.tscn`
+- [ ] Teleport with direction and a rapid glide (default movement)
+- [ ] Snap turn, court bounds, reset to the shooting spot
+- [ ] Smooth lean movement with speed-based vignette as an option (*should have*)
+
+**UI, environment and audio (Will)**
+
+- [ ] Start screen, in-world HUD (timer, score, round), summary and final screens
+- [ ] Laser pointer for menus
+- [ ] Space environment, sound effects, ambient loop (*should have*)
+
+**Build and quality (Abdul)**
+
+- [ ] One "Cosmic Hoops" export preset and APK
+- [ ] Headless tests for state, scoring, rounds, ball rules
+- [ ] 72 FPS on Quest 2 and three clean on-device sessions
+
+## Controls (planned)
+
+One input map for the whole game. Grab uses the **grip only**; the trigger belongs to teleport and menus.
+
+| Input | Action |
+|---|---|
+| Grip | Grab and hold a ball with that hand. Release to throw |
+| Trigger (hold) | Aim the teleport arc. Release to teleport |
+| Thumbstick while aiming | Choose the direction you will face on arrival |
+| Thumbstick left / right | Snap turn 45 degrees |
+| A / X | Re-centre (smooth movement mode) |
+| B / Y | Pause menu (settings, restart) |
+
+## Getting started
+
+**You need**
+
+- Godot **4.7.x** (the standard build, not .NET)
+- The **Godot OpenXR Vendors** plugin (see [Credits](#credits-and-third-party-assets))
+- Android export templates and the Android build template (Project > Install Android Build Template)
+- A Quest headset with Developer Mode on, for on-device testing
+
+**Setup**
+
+1. Clone the repo and open `project.godot` in Godot.
+2. Install the **Godot OpenXR Vendors** plugin from the Asset Library (the `addons/` and `android/` folders are not committed). Enable it under Project Settings > Plugins if asked.
+3. Let Godot import the project and commit any new `.uid` files it creates.
+4. Open `res://main.tscn` and press **F6** to run it. Without a headset the game starts in a flat window, which is only useful for checking that scenes load.
+
+## Building for Quest
+
+*Planned preset: one preset, **"Cosmic Hoops"**, app name "Cosmic Hoops", package id `com.cosmichoops.game`. Confirm before the first export.*
+
+1. Project > Export > select the Cosmic Hoops Android preset.
+2. Resources tab: Export Mode **"Export selected scenes (and dependencies)"**, with `res://main.tscn` ticked.
+3. Make sure **Use Gradle Build** is on, XR Mode is **OpenXR**, the **Meta plugin** is enabled, and only **arm64-v8a** is ticked.
+4. Click **Export Project...** (not Export PCK/ZIP), name the file `cosmic_hoops.apk`, and save it **outside the repo**.
+5. Install it: `adb install -r cosmic_hoops.apk`, then launch it from *Unknown Sources* in the Quest library.
+
+**Export tips**
+
+- Reference every resource from a scene or a `preload`ed script. A resource that is only loaded by a string path can be left out of the APK silently.
+- Never commit personal export paths, keystores or passwords. Commit all `.uid` files.
+
+## Project structure
+
+Each person owns a folder, which keeps merges small. The layout below is the plan.
+
+| Path | Owner | Contents |
+|---|---|---|
+| `main.tscn`, `shared/` | Team | Main scene (inherits `root.tscn`), `RoundConfig`, shared contracts |
+| `core/` | Alex | GameManager, rounds, scoring, timer, ball, rack, grab and throw |
+| `player/` | Abdul | Rig, teleport, smooth movement, vignette, comfort settings |
+| `world/` | Will | Hoop, challenges, court and space scenery, UI, audio, effects |
+| `tests/` | All | Headless tests |
+| `root.tscn`, `xr_origin_3d.gd` | Course starter | Do not edit |
+
+## Architecture
+
+- **Main scene** inherits `root.tscn` and *instances* one scene per area (player, court, hoop, rack, UI). Each person edits their own scene.
+- **GameManager** (an autoload, owned by Alex) holds the state machine and emits signals that everything else listens to.
+- **Rounds are data.** A `RoundConfig` resource describes a round, so a new challenge is a new data file, not new code.
+
+| Contract | Definition |
+|---|---|
+| GameManager signals | `state_changed(state)`, `round_started(config)`, `round_ended(round_score)`, `session_ended(total, best)`, `time_changed(seconds_left)` |
+| Hoop signal | `basket_scored()` |
+| `RoundConfig` | `name`, `duration`, `gravity_scale`, `hoop_motion` (none / slide), `wind` (vector), `alien_score` |
+| Ball API | `grab(hand)`, `release(velocity)`, `respawn()` |
+| Player API | `place_at(position, facing)`, `set_movement_enabled(bool)` |
+
+Change a contract only by agreement of all three of us.
+
+**Physics layers:** world, balls, hoop sensors.
+
+**Performance budget (Quest 2):** 72 FPS (13.9 ms per frame), at most about 150 draw calls and 100k triangles, no real-time shadows, and no more than 6 active balls.
+
+## Testing
+
+- **Headless tests** drive the game logic without a headset (state transitions, timing, scoring rules, ball respawn, `RoundConfig` loading):
+
+  ```bash
+  godot --headless --path . -s tests/<test_file>.gd
+  ```
+
+  Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
+
+- **On-device checklist** at each milestone: start, a full session, restart, pause, movement in each mode, and a 10-minute soak.
+- **Playtests:** Dec 11 (internal) and Dec 15 (5 outside players). Watch without helping, and record time to first basket, confusion points, discomfort and replay choice.
+- **Bug triage:** *Blocker* (crash, soft lock, cannot restart), *Major* (wrong score, discomfort), *Minor* (cosmetic). Blockers and majors close before the release candidate.
+
+## Team and workflow
+
+| Person | Role | Owns |
+|---|---|---|
+| **Abdul** | Player, locomotion, build and performance lead | `player/`, build and export, performance |
+| **Alex** | Core gameplay lead | `core/` |
+| **Will** | World, challenges and UX lead | `world/` |
+
+This split is a proposal. Swap freely, but keep each area with one owner.
+
+**Git rules**
+
+- One branch per feature, one pull request into `main`, one reviewer.
+- `main` must always start and play.
+- `project.godot`, `export_presets.cfg` and `main.tscn` change only by pull request, announced in chat first. Alex registers autoloads. Abdul owns export presets.
+- The per-person main-scene overrides from the assignments are retired. The base **Main Scene** is `res://main.tscn` for everyone.
+
+## Roadmap
+
+10 working days, Thu Dec 3 to Wed Dec 16, with weekends as buffer. Adjust the dates if the real deadline differs.
+
+| Milestone | Date | Gate |
+|---|---|---|
+| **M0** | Dec 4 | Contracts agreed, main scene loads on device, everyone can build and run |
+| **M1** | Dec 8 | Grab, throw, score and a timer work in one scene on device |
+| **M2** | Dec 10 | Start screen, 3 rounds, final screen and Play Again work without restarting the app |
+| **M3** | Dec 11 | Rounds 2 and 3 feel different, first playtest done, frame rate measured |
+| **M4** | Dec 14 | Feature freeze: only fixes after this point |
+| **Done** | Dec 16 | All must-haves pass, three clean on-device sessions, APK and docs submitted |
+
+**If we slip, cut in this order:** alien mascot, cosmic wind, saved best score, alien target scores, moving hoop (round 3), environment polish, audio. Never cut: the game loop, grab and throw, scoring, low-gravity round 2, one comfortable movement mode, and restart.
+
+## Known risks and open decisions
+
+| Risk | Plan |
+|---|---|
+| Lean-to-move conflicts with the shooting posture | Teleport is the default. Smooth movement is optional and disabled while holding a ball |
+| Grab and teleport both used the trigger in earlier work | Grab uses the grip only. The trigger is for teleport and menus |
+| Low-gravity or moving-hoop physics feels wrong or tunnels | Keep continuous collision detection on and tune from `RoundConfig` |
+| Not enough headset time | Book headset slots per person per day, and keep game logic testable headless |
+| Frame rate below 72 FPS | Stay within the budget above and profile at M2 and M3 |
+
+**Decisions to settle in the first two days:** default movement mode, grab input, number of rounds, whether the alien opponent is only a target score, final package id and app name, the real due date, and the final owners.
+
+## Credits and third-party assets
+
+- **Godot OpenXR Vendors plugin** (`addons/godotopenxrvendors`): https://github.com/GodotVR/godot_openxr_vendors (licenses are inside the addon folder).
+- **Course starter project:** `root.tscn`, `xr_origin_3d.gd`, `openxr_action_map.tres` and the render-model utility script, unmodified.
+- **Our earlier coursework:** grab/throw, hoop scoring, teleport and smooth-movement code is reused from our Assignment 3 and Assignment 4 work.
+- All models are Godot primitives, all materials are flat colours, and the text uses Godot's default font. Add any sound files or other assets here, with a source link, as they are added.
