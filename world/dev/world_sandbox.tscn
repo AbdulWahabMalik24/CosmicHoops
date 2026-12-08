@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/dev/world_sandbox.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="2_w"]
+
+[node name="WorldSandbox" type="Node3D"]
+script = ExtResource("1_s")
+
+[node name="World" parent="." instance=ExtResource("2_w")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 1.2)
+current = true
+fov = 70.0

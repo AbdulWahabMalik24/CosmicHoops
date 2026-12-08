@@ -1,0 +1,28 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://world/environment/space_environment.tscn" id="1_env"]
+[ext_resource type="PackedScene" path="res://world/hoop/hoop.tscn" id="2_hoop"]
+[ext_resource type="PackedScene" path="res://world/challenges/challenge_controller.tscn" id="3_chal"]
+[ext_resource type="PackedScene" path="res://world/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://world/ui/menu_screens.tscn" id="5_menu"]
+[ext_resource type="PackedScene" path="res://world/audio/audio_manager.tscn" id="6_audio"]
+
+[node name="World" type="Node3D"]
+
+[node name="SpaceEnvironment" parent="." instance=ExtResource("1_env")]
+
+[node name="Hoop" parent="." instance=ExtResource("2_hoop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="ChallengeController" parent="." instance=ExtResource("3_chal")]
+hoop_path = NodePath("../Hoop")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -5.4)
+hoop_path = NodePath("../Hoop")
+
+[node name="Menus" parent="." instance=ExtResource("5_menu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -1.8)
+
+[node name="Audio" parent="." instance=ExtResource("6_audio")]
+hoop_path = NodePath("../Hoop")
