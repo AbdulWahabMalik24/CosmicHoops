@@ -71,12 +71,13 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 - [ ] Per-round gravity modifier
 - [ ] Moving hoop (*should have*)
 
-**Player and locomotion (Abdul)**
+**Player and locomotion (Abdul)** (built and tested headless; on-device check pending, see `player/README.md`)
 
-- [ ] Main scene inheriting `root.tscn`
-- [ ] Teleport with direction and a rapid glide (default movement)
-- [ ] Snap turn, court bounds, reset to the shooting spot
-- [ ] Smooth lean movement with speed-based vignette as an option (*should have*)
+- [x] Main scene inheriting `root.tscn`
+- [x] Teleport with direction and a rapid glide (default movement)
+- [x] Snap turn, court bounds, reset to the shooting spot
+- [x] Smooth lean movement with speed-based vignette as an option (*should have*)
+- [x] Comfort panel: movement mode, turn angle, vignette, saved between sessions (*should have*)
 
 **UI, environment and audio (Will)**
 
@@ -86,7 +87,8 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
 **Build and quality (Abdul)**
 
-- [ ] One "Cosmic Hoops" export preset and APK
+- [ ] One "Cosmic Hoops" export preset and APK (preset done; first APK not built yet)
+- [x] Frame-time capture (`[PERF]` lines in `adb logcat`, see `player/README.md`)
 - [ ] Headless tests for state, scoring, rounds, ball rules
 - [ ] 72 FPS on Quest 2 and three clean on-device sessions
 
@@ -100,8 +102,10 @@ One input map for the whole game. Grab uses the **grip only**; the trigger belon
 | Trigger (hold) | Aim the teleport arc. Release to teleport |
 | Thumbstick while aiming | Choose the direction you will face on arrival |
 | Thumbstick left / right | Snap turn 45 degrees |
-| A / X | Re-centre (smooth movement mode) |
+| A / X | Smooth mode: re-centre. Teleport mode: back to the shooting spot |
 | B / Y | Pause menu (settings, restart) |
+| Left Menu button | Comfort panel (movement mode, turn angle, vignette) |
+| Lean from your centre | Move (smooth mode only; pauses while you hold a ball) |
 
 ## Getting started
 
@@ -117,16 +121,16 @@ One input map for the whole game. Grab uses the **grip only**; the trigger belon
 1. Clone the repo and open `project.godot` in Godot.
 2. Install the **Godot OpenXR Vendors** plugin from the Asset Library (the `addons/` and `android/` folders are not committed). Enable it under Project Settings > Plugins if asked.
 3. Let Godot import the project and commit any new `.uid` files it creates.
-4. Open `res://main.tscn` and press **F6** to run it. Without a headset the game starts in a flat window, which is only useful for checking that scenes load.
+4. Open `res://main.tscn` and press **F6** with a headset connected over Quest Link. Without a headset it closes straight away (`utils/xr_origin_3d.gd` quits when OpenXR doesn't start), so on the desktop use `res://world/dev/world_sandbox.tscn` or the headless tests.
 
 ## Building for Quest
 
-*Planned preset: one preset, **"Cosmic Hoops"**, app name "Cosmic Hoops", package id `com.cosmichoops.game`. Confirm before the first export.*
+One preset, **"Cosmic Hoops"**: app name "Cosmic Hoops", package id `edu.uwm.ceas.cs657.cosmichoops`, output `builds/cosmic_hoops.apk` (git-ignored).
 
 1. Project > Export > select the Cosmic Hoops Android preset.
-2. Resources tab: Export Mode **"Export selected scenes (and dependencies)"**, with `res://main.tscn` ticked.
+2. Resources tab: Export Mode **"Export all resources in the project"**, with `tests/*` and `world/dev/*` excluded. (All resources, so nothing loaded by a path string is silently left out.)
 3. Make sure **Use Gradle Build** is on, XR Mode is **OpenXR**, the **Meta plugin** is enabled, and only **arm64-v8a** is ticked.
-4. Click **Export Project...** (not Export PCK/ZIP), name the file `cosmic_hoops.apk`, and save it **outside the repo**.
+4. Click **Export Project...** (not Export PCK/ZIP). The path is preset to `builds/cosmic_hoops.apk`, which git ignores.
 5. Install it: `adb install -r cosmic_hoops.apk`, then launch it from *Unknown Sources* in the Quest library.
 
 **Export tips**
@@ -175,7 +179,7 @@ Change a contract only by agreement of all three of us.
   godot --headless --path . -s tests/<test_file>.gd
   ```
 
-  Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
+  Current suites: `tests/test_basket_detector.gd` (Will) and `tests/test_player_rig.gd` (Abdul). Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
 
 - **On-device checklist** at each milestone: start, a full session, restart, pause, movement in each mode, and a 10-minute soak.
 - **Playtests:** Dec 11 (internal) and Dec 15 (5 outside players). Watch without helping, and record time to first basket, confusion points, discomfort and replay choice.

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bmvusajkxhnvf" path="res://root.tscn" id="1_root"]
+[ext_resource type="Script" path="res://main.gd" id="2_main"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="3_world"]
+[ext_resource type="PackedScene" path="res://player/player_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://world/ui/laser_pointer.tscn" id="5_laser"]
+[ext_resource type="Script" path="res://player/debug/perf_monitor.gd" id="6_perf"]
+
+[node name="Root" instance=ExtResource("1_root")]
+script = ExtResource("2_main")
+
+[node name="LaserPointer" parent="XROrigin3D/LeftHand" index="2" instance=ExtResource("5_laser")]
+
+[node name="LaserPointer" parent="XROrigin3D/RightHand" index="2" instance=ExtResource("5_laser")]
+
+[node name="World" parent="." index="1" instance=ExtResource("3_world")]
+
+[node name="PlayerRig" parent="." index="2" node_paths=PackedStringArray("origin", "camera", "left_hand", "right_hand") instance=ExtResource("4_rig")]
+origin = NodePath("../XROrigin3D")
+camera = NodePath("../XROrigin3D/XRCamera3D")
+left_hand = NodePath("../XROrigin3D/LeftHand")
+right_hand = NodePath("../XROrigin3D/RightHand")
+
+[node name="PerfMonitor" type="Node" parent="." index="3" node_paths=PackedStringArray("hand")]
+script = ExtResource("6_perf")
+hand = NodePath("../XROrigin3D/LeftHand")

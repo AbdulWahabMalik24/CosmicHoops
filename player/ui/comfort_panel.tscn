@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/ui/comfort_panel.gd" id="1_panel"]
+
+[node name="ComfortPanel" type="Node3D"]
+script = ExtResource("1_panel")
