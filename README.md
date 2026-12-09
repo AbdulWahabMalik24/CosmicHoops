@@ -51,19 +51,20 @@ A session is three rounds of 60 seconds, about 4 minutes in total:
 
 Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
-**Game loop and state (Alex)**
+**Game loop and state (Alex)** (built and tested headless; on-device check pending, see `core/README.md`)
 
-- [ ] State machine: Menu, Countdown, Playing, RoundSummary, Final
-- [ ] 60 s round timer and score counter
-- [ ] Rounds driven by `RoundConfig` data
-- [ ] Restart from the final screen and the pause menu
-- [ ] Best score for the session (saved to disk is *should have*)
+- [x] State machine: Menu, Countdown, Playing, RoundSummary, Final
+- [x] 60 s round timer and score counter
+- [x] Rounds driven by `RoundConfig` data
+- [x] Restart from the final screen and the pause menu
+- [x] Best score, saved between sessions (*should have*)
 
 **Balls and interaction (Alex)**
 
-- [ ] Ball rack with 6 balls
-- [ ] Grab with a Go-Go hand, release to throw
-- [ ] Ball return and respawn (no soft locks)
+- [x] Ball rack with 6 balls
+- [x] Grab with a Go-Go hand, release to throw
+- [x] Ball return and respawn (no soft locks)
+- [x] Haptic pulses on grab and on a basket (*should have*)
 
 **Hoop, scoring and challenges (Will)**
 
@@ -89,7 +90,7 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
 - [ ] One "Cosmic Hoops" export preset and APK (preset done; first APK not built yet)
 - [x] Frame-time capture (`[PERF]` lines in `adb logcat`, see `player/README.md`)
-- [ ] Headless tests for state, scoring, rounds, ball rules
+- [x] Headless tests for state, scoring, rounds, ball rules (`tests/test_game_loop.gd`)
 - [ ] 72 FPS on Quest 2 and three clean on-device sessions
 
 ## Controls (planned)
@@ -103,7 +104,7 @@ One input map for the whole game. Grab uses the **grip only**; the trigger belon
 | Thumbstick while aiming | Choose the direction you will face on arrival |
 | Thumbstick left / right | Snap turn 45 degrees |
 | A / X | Smooth mode: re-centre. Teleport mode: back to the shooting spot |
-| B / Y | Pause menu (settings, restart) |
+| B / Y | Pause menu (resume, restart). Only during a round |
 | Left Menu button | Comfort panel (movement mode, turn angle, vignette) |
 | Lean from your centre | Move (smooth mode only; pauses while you hold a ball) |
 
@@ -144,8 +145,8 @@ Each person owns a folder, which keeps merges small. The layout below is the pla
 
 | Path | Owner | Contents |
 |---|---|---|
-| `main.tscn`, `shared/` | Team | Main scene (inherits `root.tscn`), `RoundConfig`, shared contracts |
-| `core/` | Alex | GameManager, rounds, scoring, timer, ball, rack, grab and throw |
+| `main.tscn` | Team | Main scene (inherits `root.tscn`) |
+| `core/` | Alex | GameManager, `RoundConfig` and round files, scoring, timer, ball, rack, grab and throw, pause menu |
 | `player/` | Abdul | Rig, teleport, smooth movement, vignette, comfort settings |
 | `world/` | Will | Hoop, challenges, court and space scenery, UI, audio, effects |
 | `tests/` | All | Headless tests |
@@ -159,10 +160,11 @@ Each person owns a folder, which keeps merges small. The layout below is the pla
 
 | Contract | Definition |
 |---|---|
-| GameManager signals | `state_changed(state)`, `round_started(config)`, `round_ended(round_score)`, `session_ended(total, best)`, `time_changed(seconds_left)` |
+| GameManager signals | `state_changed(state)`, `round_started(config)`, `round_ended(round_score)`, `session_ended(total, best)`, `time_changed(seconds_left)`, `score_changed(score)`, `countdown_changed(n)`, `paused_changed(paused)` |
+| GameManager calls | `start_session()`, `next_round()`, `restart()`, `toggle_pause()` |
 | Hoop signal | `basket_scored()` |
 | `RoundConfig` | `name`, `duration`, `gravity_scale`, `hoop_motion` (none / slide), `wind` (vector), `alien_score` |
-| Ball API | `grab(hand)`, `release(velocity)`, `respawn()` |
+| Ball API | `grab(hand)`, `release(velocity)`, `respawn()`, `is_held()`; group `balls`, layer 2 |
 | Player API | `place_at(position, facing)`, `set_movement_enabled(bool)` |
 
 Change a contract only by agreement of all three of us.
@@ -179,7 +181,7 @@ Change a contract only by agreement of all three of us.
   godot --headless --path . -s tests/<test_file>.gd
   ```
 
-  Current suites: `tests/test_basket_detector.gd` (Will) and `tests/test_player_rig.gd` (Abdul). Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
+  Current suites: `tests/test_basket_detector.gd` (Will), `tests/test_player_rig.gd` (Abdul) and `tests/test_game_loop.gd` (Alex). Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
 
 - **On-device checklist** at each milestone: start, a full session, restart, pause, movement in each mode, and a 10-minute soak.
 - **Playtests:** Dec 11 (internal) and Dec 15 (5 outside players). Watch without helping, and record time to first basket, confusion points, discomfort and replay choice.

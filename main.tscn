@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://player/player_rig.tscn" id="4_rig"]
 [ext_resource type="PackedScene" path="res://world/ui/laser_pointer.tscn" id="5_laser"]
 [ext_resource type="Script" path="res://player/debug/perf_monitor.gd" id="6_perf"]
+[ext_resource type="PackedScene" path="res://core/core.tscn" id="7_core"]
+[ext_resource type="PackedScene" path="res://core/grab/go_go_hand.tscn" id="8_gogo"]
 
 [node name="Root" instance=ExtResource("1_root")]
 script = ExtResource("2_main")
@@ -13,6 +15,10 @@ script = ExtResource("2_main")
 [node name="LaserPointer" parent="XROrigin3D/LeftHand" index="2" instance=ExtResource("5_laser")]
 
 [node name="LaserPointer" parent="XROrigin3D/RightHand" index="2" instance=ExtResource("5_laser")]
+
+[node name="GoGoHand" parent="XROrigin3D/LeftHand" index="3" instance=ExtResource("8_gogo")]
+
+[node name="GoGoHand" parent="XROrigin3D/RightHand" index="3" instance=ExtResource("8_gogo")]
 
 [node name="World" parent="." index="1" instance=ExtResource("3_world")]
 
@@ -25,3 +31,5 @@ right_hand = NodePath("../XROrigin3D/RightHand")
 [node name="PerfMonitor" type="Node" parent="." index="3" node_paths=PackedStringArray("hand")]
 script = ExtResource("6_perf")
 hand = NodePath("../XROrigin3D/LeftHand")
+
+[node name="Core" parent="." index="4" instance=ExtResource("7_core")]

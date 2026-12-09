@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/game_manager.gd" id="1_gm"]
+[ext_resource type="Script" path="res://core/round_config.gd" id="2_cfg"]
+[ext_resource type="Resource" path="res://core/rounds/01_home_court.tres" id="3_r1"]
+[ext_resource type="Resource" path="res://core/rounds/02_moon_shot.tres" id="4_r2"]
+[ext_resource type="Resource" path="res://core/rounds/03_drifting_hoop.tres" id="5_r3"]
+
+[node name="GameManager" type="Node"]
+script = ExtResource("1_gm")
+rounds = Array[ExtResource("2_cfg")]([ExtResource("3_r1"), ExtResource("4_r2"), ExtResource("5_r3")])
