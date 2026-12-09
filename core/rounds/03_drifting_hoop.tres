@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoundConfig" format=3]
+
+[ext_resource type="Script" path="res://core/round_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+name = "Drifting Hoop"
+duration = 60.0
+gravity_scale = 0.7
+hoop_motion = "slide"
+alien_score = 7

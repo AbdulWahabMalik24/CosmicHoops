@@ -77,9 +77,12 @@ func _run() -> void:
 	var menus: Node3D = scene.get_node("World/Menus")
 	check(menus.visible and rig.is_menu_open() and not rig.can_move(), "start menu open: movement paused (the laser owns the trigger)")
 	check(not rig.begin_aim(left), "cannot aim a teleport while a menu is open")
-	menus.emit_signal("start_pressed")  # main.gd dev fallback closes it while there is no GameManager
+	var gm := root.get_node_or_null("GameManager")
+	if gm:
+		gm.persist_best = false
+	menus.get("_button").press()  # START: GameManager starts round 1 and the menu closes
 	await wait(0.05)
-	check(not menus.visible and rig.can_move(), "START closes the menu without a GameManager (dev fallback)")
+	check(not menus.visible and rig.can_move(), "START closes the menu and movement resumes")
 
 	# ---- 3. Player API: place_at, reset_to_spawn --------------------------------------------------
 	cam.position = Vector3(0.5, 1.7, -0.3)  # player standing off-centre in their play area
