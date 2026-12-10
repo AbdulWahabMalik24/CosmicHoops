@@ -15,11 +15,12 @@ The sandbox stands in for Alex's GameManager and balls. Once those exist, the sa
 
 | File | Covers | Checklist item |
 |---|---|---|
-| `hoop/hoop.tscn` | Rim, backboard, pole, two sensors, `basket_scored()`, slide motion | Hoop, moving hoop |
-| `hoop/basket_detector.gd` | The scoring rule (top then bottom sensor, falling, not held, within 1 s) | Scoring |
+| `hoop/hoop.tscn` | Rim, backboard, pole, `basket_scored()`, slide motion | Hoop, moving hoop |
+| `hoop/basket_detector.gd` | The scoring rule: a free ball's centre crosses the rim plane going down, inside the ring (checked every physics step, so fast, angled and slow shots all count) | Scoring |
 | `challenges/challenge_controller.tscn` | Applies `gravity_scale`, `hoop_motion` and `wind` from `round_started(config)` | Per-round gravity, cosmic wind |
 | `ui/hud.tscn` | Round name, timer, score and alien target | HUD |
 | `ui/menu_screens.tscn` | Start, round summary and final screens on one panel | Menus |
+| `ui/controls_panel.gd` | Controller layout with a BACK button; shown from the pause menu's CONTROLS button | Controls help |
 | `ui/laser_pointer.tscn` | Laser for menus; put it under each `XRController3D` | Laser pointer |
 | `environment/space_environment.tscn` | Sky, starfield (one draw call), planet, light, court floor | Environment |
 | `audio/audio_manager.tscn` | Swish, end-of-round buzzer, last-3-seconds beeps, ambient loop (placeholder tones for now) | Audio |

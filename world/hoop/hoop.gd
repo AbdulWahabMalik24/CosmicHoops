@@ -1,7 +1,8 @@
 class_name Hoop
 extends Node3D
-## Hoop with pole, backboard, rim and two scoring sensors.
-## Emits basket_scored() when a free ball passes down through the rim.
+## Hoop with pole, backboard and rim.
+## Emits basket_scored() when a free ball's centre passes down through the rim
+## (checked every physics step by BasketDetector; see basket_detector.gd).
 ## Built in code from flat-colour primitives: cheap on Quest and easy to tune
 ## from the inspector. The node's origin sits on the floor under the rim,
 ## and the backboard is on the -Z side (the player shoots toward -Z).
@@ -22,17 +23,18 @@ enum Motion { NONE, SLIDE }
 @export var slide_speed: float = 0.5            ## peak speed (m/s)
 
 @export_group("Scoring")
-@export var max_sensor_gap: float = 1.0         ## max seconds from top to bottom sensor
+@export var ball_group: StringName = &"balls"
 
 var motion: Motion = Motion.NONE
 
 var _detector := BasketDetector.new()
 var _body: AnimatableBody3D
 var _motion_time := 0.0
+var _prune_counter := 0
 
 
 func _ready() -> void:
-	_detector.max_gap = max_sensor_gap
+	_detector.radius = rim_radius
 	_build()
 
 
@@ -62,13 +64,34 @@ func reset_scoring() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if motion != Motion.SLIDE or _body == null:
+	if _body == null:
 		return
-	# Sine slide: peak speed = amplitude * omega = slide_speed.
-	_motion_time += delta
-	var amp := slide_travel * 0.5
-	var omega := slide_speed / maxf(amp, 0.001)
-	_body.position.x = amp * sin(_motion_time * omega)
+	if motion == Motion.SLIDE:
+		# Sine slide: peak speed = amplitude * omega = slide_speed.
+		_motion_time += delta
+		var amp := slide_travel * 0.5
+		var omega := slide_speed / maxf(amp, 0.001)
+		_body.position.x = amp * sin(_motion_time * omega)
+	_check_baskets()
+
+
+func _check_baskets() -> void:
+	var rim_centre := Vector3(0, rim_height, 0)
+	var ids: Array = []
+	for node in get_tree().get_nodes_in_group(ball_group):
+		var ball := node as Node3D
+		if ball == null:
+			continue
+		var id := ball.get_instance_id()
+		ids.append(id)
+		# In the hoop body's space, so a sliding hoop is handled too.
+		var local := _body.to_local(ball.global_position) - rim_centre
+		if _detector.update(id, local, WorldUtil.is_held(ball)):
+			basket_scored.emit()
+	_prune_counter += 1
+	if _prune_counter >= 300:
+		_prune_counter = 0
+		_detector.keep_only(ids)
 
 
 func _build() -> void:
@@ -133,46 +156,3 @@ func _build() -> void:
 	var bracket := BoxMesh.new()
 	bracket.size = Vector3(0.12, 0.03, rim_to_board + 0.02)
 	WorldUtil.add_mesh(_body, bracket, orange, Vector3(0, rim_height, -(rim_outer + rim_to_board * 0.5)))
-
-	# Scoring sensors. Kept narrower than the rim so a ball sitting on or
-	# falling outside the rim cannot touch both.
-	var top := _make_sensor("TopSensor", rim_height, rim_radius * 0.6)
-	var bottom := _make_sensor("BottomSensor", rim_height - 0.3, rim_radius * 0.6)
-	top.body_entered.connect(_on_top_entered)
-	bottom.body_entered.connect(_on_bottom_entered)
-
-
-func _make_sensor(sensor_name: String, y: float, radius: float) -> Area3D:
-	var area := Area3D.new()
-	area.name = sensor_name
-	area.collision_layer = WorldUtil.LAYER_HOOP_SENSORS
-	area.collision_mask = WorldUtil.LAYER_BALLS
-	area.monitorable = false
-	var cs := CollisionShape3D.new()
-	var shape := CylinderShape3D.new()
-	shape.radius = radius
-	shape.height = 0.06
-	cs.shape = shape
-	area.add_child(cs)
-	area.position = Vector3(0, y, 0)
-	_body.add_child(area)
-	return area
-
-
-func _on_top_entered(body: Node3D) -> void:
-	var ball := body as RigidBody3D
-	if ball == null:
-		return
-	_detector.on_top_entered(ball.get_instance_id(), _now(), ball.linear_velocity.y, WorldUtil.is_held(ball))
-
-
-func _on_bottom_entered(body: Node3D) -> void:
-	var ball := body as RigidBody3D
-	if ball == null:
-		return
-	if _detector.on_bottom_entered(ball.get_instance_id(), _now(), ball.linear_velocity.y, WorldUtil.is_held(ball)):
-		basket_scored.emit()
-
-
-func _now() -> float:
-	return Time.get_ticks_msec() / 1000.0

@@ -3,3 +3,8 @@
 /addons/
 /android/
 /builds/
+
+# Android build outputs (export the APK outside the repo or into /builds/)
+*.apk
+*.aab
+*.idsig
