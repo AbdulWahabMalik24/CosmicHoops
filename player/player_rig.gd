@@ -18,7 +18,8 @@ extends Node
 ##   Left Menu button         comfort panel (movement mode, turn angle, vignette)
 ##
 ## Locomotion pauses while any menu is open (Will's laser pointer uses the trigger then), while the game
-## loop has disabled movement, and, in smooth mode, while a ball is held (so leaning to shoot never moves you).
+## loop has disabled movement, and while a ball is held: smooth movement stops (so leaning to shoot never
+## moves you) and the trigger aims the shot instead of a teleport.
 
 signal teleported(head_position: Vector3)
 signal placed(head_position: Vector3)
@@ -266,7 +267,8 @@ func is_valid_teleport_target(point: Vector3) -> bool:
 # --- Teleport -------------------------------------------------------------------------------------
 
 func begin_aim(hand: XRController3D) -> bool:
-	if settings.movement != ComfortSettings.Movement.TELEPORT or not can_move():
+	# With a ball in either hand the trigger aims the shot (core/grab/go_go_hand.gd), never a teleport.
+	if settings.movement != ComfortSettings.Movement.TELEPORT or not can_move() or is_holding_ball():
 		return false
 	if aiming_hand != null and aiming_hand != hand:
 		return false
@@ -278,7 +280,7 @@ func begin_aim(hand: XRController3D) -> bool:
 func update_aim(hand: XRController3D, stick: Vector2, aim: Variant = null) -> void:
 	if hand != aiming_hand:
 		return
-	if not can_move():
+	if not can_move() or is_holding_ball():
 		cancel_aim()
 		return
 	var aim_xform: Transform3D = aim if aim is Transform3D else _aim_nodes[hand].global_transform

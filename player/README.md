@@ -12,7 +12,7 @@ The player rig: teleport (default) and smooth lean movement, snap turn, court bo
 
 | Input | Teleport mode (default) | Smooth mode |
 |---|---|---|
-| Trigger (hold, either hand) | Aim the arc; release to glide there | (unused) |
+| Trigger (hold, either hand) | Aim the arc; release to glide there. Not while holding a ball (then it aims the shot) | (unused) |
 | Thumbstick while aiming | Direction you face on arrival (up = way you travel, right = turn right, …) | |
 | Lean from your centre | | Move; farther = faster (8 cm dead zone, full speed at 35 cm, 2.5 m/s) |
 | Thumbstick left / right | Snap turn (45° by default) | Snap turn |
@@ -21,7 +21,7 @@ The player rig: teleport (default) and smooth lean movement, snap turn, court bo
 | Grip | Not read here (it's the ball's grab) | |
 
 - **Cyan arc:** you can land there. **Red arc:** you can't (off the court or more than 10 m away). Releasing on red does nothing.
-- **Pauses:** movement pauses while any menu is open (Will's laser pointer uses the trigger then) and when the game loop calls `set_movement_enabled(false)`. **In smooth mode it also pauses while you hold a ball**, so leaning into a shot never moves you. Teleport still works while you hold a ball (one hand aims, the other holds).
+- **Pauses:** movement pauses while any menu is open (Will's laser pointer uses the trigger then) and when the game loop calls `set_movement_enabled(false)`. **In smooth mode it also pauses while you hold a ball**, so leaning into a shot never moves you. **Teleport is also off while you hold a ball**: the trigger then aims the shot (`core/grab/go_go_hand.gd`), and picking up a ball cancels a teleport aim in progress.
 - **Comfort panel:** movement mode, snap-turn angle (30 / 45 / 90°) and vignette on/off. Choices are saved to `user://comfort.cfg` and survive restarts.
 
 ## Player API (for Alex's game loop)

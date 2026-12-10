@@ -178,14 +178,19 @@ func _run() -> void:
 	check(rig.aiming_hand == null, "a menu opening mid-aim cancels the teleport")
 	menus.call("hide_menu")
 
-	# Holding a ball does not block teleport (one hand aims, the other holds the ball).
+	# Holding a ball blocks teleport: with a ball in hand the trigger aims the shot (core/grab/go_go_hand.gd).
 	var ball := RigidBody3D.new()
 	ball.set_meta(&"test", true)
 	ball.set_script(load("res://tests/helpers/fake_ball.gd"))
 	ball.add_to_group(&"balls")
 	scene.add_child(ball)
+	check(rig.begin_aim(left), "teleport aim starts with empty hands")
 	ball.set(&"is_held", true)
-	check(rig.is_holding_ball() and rig.begin_aim(left), "holding a ball still allows teleport")
+	rig.update_aim(left, Vector2.ZERO)
+	check(rig.aiming_hand == null, "picking up a ball cancels the teleport aim")
+	check(rig.is_holding_ball() and not rig.begin_aim(left) and not rig.begin_aim(right), "holding a ball: the trigger does not teleport (it aims the shot)")
+	ball.set(&"is_held", false)
+	check(rig.begin_aim(left), "teleport works again once the ball is thrown")
 	rig.cancel_aim()
 
 	# ---- 6. Snap turn ------------------------------------------------------------------------------------

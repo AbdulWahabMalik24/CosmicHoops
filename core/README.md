@@ -2,10 +2,11 @@
 
 Everything that makes Cosmic Hoops a game: the round loop, the score, the balls, the rack and the Go-Go hands.
 
-Run the tests (about 25 s):
+Run the tests (about 25 s each):
 
 ```
 godot --headless --path . -s tests/test_game_loop.gd
+godot --headless --path . -s tests/test_aim_assist.gd
 ```
 
 ## Files
@@ -19,7 +20,8 @@ godot --headless --path . -s tests/test_game_loop.gd
 | `ball/basketball.gd` | `Basketball` (RigidBody3D). Grab, release, return rules |
 | `ball/ball_rack.gd` | `BallRack`. Builds the shelf and 6 balls, each with a home slot |
 | `grab/go_go_hand.gd` / `.tscn` | `GoGoHand`, one under each controller in `main.tscn` |
-| `grab/go_go_settings.gd` / `.tres` | Shared Go-Go tuning (both hands use the same `.tres`) |
+| `grab/go_go_settings.gd` / `.tres` | Shared Go-Go and aim assist tuning (both hands use the same `.tres`) |
+| `grab/aim_assist.gd` | `AimAssist`: shot solver (flight time, launch velocity, landing point) |
 | `ui/pause_menu.gd` | `PauseMenu` (RESUME, RESTART), opened in front of the player |
 
 ## The round loop
@@ -61,11 +63,19 @@ The GameManager only runs sessions while `core.tscn` is in the scene (`attach`).
 
 ## Grab and throw (Go-Go)
 
-- **Grip** grabs, letting go throws. The trigger stays free for teleport and menus.
+- **Grip** grabs, letting go of the grip throws with your swing.
+- **Trigger while holding a ball** aims the shot instead: a dotted arc shows where the ball will go and turns green (with a tick on the controller) when it locks onto the hoop. Release the trigger to shoot. Teleport is off while a ball is in either hand, so the trigger never moves you mid-shot.
 - The virtual hand (blue sphere) follows your real hand 1:1 within two thirds of your arm length, then reaches further the more you extend, up to 3 m. Your arm length is learned as you reach (capped at 0.8 m), so there is no calibration step.
 - The ball nearest the virtual hand (within 0.18 m) glows. Only one hand can hold a ball; the other cannot take it.
 - **Throw speed** is your real hand's average velocity over the last 0.1 s, times 2, capped at 14 m/s. The ×2 makes up for the short arm swing you can do while standing still; change `throw_speed_scale` on `GoGoHand` after testing on the headset.
-- **Haptics**: a short pulse on grab, and a stronger one on the hand that threw a ball that scores.
+- **Haptics**: a short pulse on grab, a tick when the aim locks on, and a stronger pulse on the hand that threw a ball that scores.
+
+## Aim assist (`grab/aim_assist.gd`, settings in `grab/go_go_settings.tres`)
+
+- **Trigger shots** lock onto the hoop when you point within 35 degrees of it (seen from above). A locked shot always goes in: it flies a high arc that drops into the rim at 52 degrees, allowing for the round's gravity (Moon Shot), wind, and where the sliding hoop will be when the ball arrives (`Hoop.predicted_rim_position`). Pointing further away throws the same arc where you point, and misses.
+- **Grip throws** at least 1.2 m/s and within 35 degrees of the hoop are assisted. Within about 17 degrees they become a clean shot; between 17 and 35 degrees the help fades out, so a wild throw still misses. Drops and gentle hand-offs are left alone.
+- Tune it in `go_go_settings.tres`: `aim_assist` (0 = off, 1 = full), `assist_cone_degrees`, `trigger_aim_lock`, `entry_degrees`.
+- Releases always start from the virtual hand. Jolt can report a frozen ball one physics step behind (just after a grab, still in the rack), and `Basketball.release()` places the ball before unfreezing it.
 
 ## Answers to Will's contract questions (`world/README.md`)
 

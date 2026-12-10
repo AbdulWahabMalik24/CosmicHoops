@@ -99,8 +99,9 @@ One input map for the whole game. Grab uses the **grip only**; the trigger belon
 
 | Input | Action |
 |---|---|
-| Grip | Grab and hold a ball with that hand. Release to throw |
-| Trigger (hold) | Aim the teleport arc. Release to teleport |
+| Grip | Grab and hold a ball with that hand. Release to throw (aim assist helps throws toward the hoop) |
+| Trigger while holding a ball | Aim the shot: a dotted arc turns green when it locks onto the hoop. Release to shoot |
+| Trigger (hold), empty hands | Aim the teleport arc. Release to teleport |
 | Thumbstick while aiming | Choose the direction you will face on arrival |
 | Thumbstick left / right | Snap turn 45 degrees |
 | A / X | Smooth mode: re-centre. Teleport mode: back to the shooting spot |
@@ -181,7 +182,7 @@ Change a contract only by agreement of all three of us.
   godot --headless --path . -s tests/<test_file>.gd
   ```
 
-  Current suites: `tests/test_basket_detector.gd` (Will), `tests/test_player_rig.gd` (Abdul) and `tests/test_game_loop.gd` (Alex). Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
+  Current suites: `tests/test_basket_detector.gd` (Will), `tests/test_player_rig.gd` (Abdul), `tests/test_game_loop.gd` and `tests/test_aim_assist.gd` (Alex). Run them before every merge. Use a timeout in scripts so a script error cannot hang the run.
 
 - **On-device checklist** at each milestone: start, a full session, restart, pause, movement in each mode, and a 10-minute soak.
 - **Playtests:** Dec 11 (internal) and Dec 15 (5 outside players). Watch without helping, and record time to first basket, confusion points, discomfort and replay choice.
