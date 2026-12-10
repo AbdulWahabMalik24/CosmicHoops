@@ -41,6 +41,15 @@ func rim_global_position() -> Vector3:
 	return _body.to_global(Vector3(0, rim_height, 0))
 
 
+## Where the rim centre will be `seconds` from now (used by the aim assist to lead the sliding hoop).
+func predicted_rim_position(seconds: float) -> Vector3:
+	if motion != Motion.SLIDE or _body == null:
+		return rim_global_position()
+	var amp := slide_travel * 0.5
+	var omega := slide_speed / maxf(amp, 0.001)
+	return to_global(Vector3(amp * sin((_motion_time + seconds) * omega), rim_height, 0))
+
+
 func set_motion(mode: Motion) -> void:
 	motion = mode
 	_motion_time = 0.0

@@ -42,3 +42,17 @@ func map_distance(real_distance: float) -> float:
 func observe_reach(real_distance: float) -> void:
 	if learn_arm_length and real_distance > arm_length:
 		arm_length = minf(real_distance, max_arm_length)
+
+
+@export_group("Aim assist")
+## 0 = off. 1 = a grip throw within half the cone goes in. In between, that share of the miss is taken
+## away (0.7 = the ball lands 70% closer to the rim than you threw it).
+@export_range(0.0, 1.0, 0.05) var aim_assist := 1.0
+## A throw (or a trigger aim) within this many degrees of the hoop, seen from above, gets help.
+@export_range(5.0, 60.0, 1.0) var assist_cone_degrees := 35.0
+## Throws slower than this (m/s) are drops or hand-offs and are left alone.
+@export var assist_min_speed := 1.2
+## Trigger-aimed shots lock onto the hoop when pointed within the cone.
+@export var trigger_aim_lock := true
+## How steeply an assisted shot comes down into the rim (degrees below horizontal).
+@export_range(35.0, 70.0, 1.0) var entry_degrees := 52.0

@@ -69,7 +69,14 @@ func grab(hand: Node) -> void:
 
 func release(velocity: Vector3) -> void:
 	held_by = null
+	# The held ball is frozen (kinematic) and moved by setting its position. Jolt treats that as a move
+	# to make on the next physics step, and unfreezing before that step (Quest renders at 72-90 Hz,
+	# physics runs at 60) would drop it and launch the ball from where it was a moment ago. So unfreeze
+	# first, then place the now-dynamic body exactly at the release point.
+	var release_at := global_transform
 	freeze = false
+	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, release_at)
+	global_transform = release_at
 	linear_velocity = velocity
 	angular_velocity = Vector3.ZERO
 	_loose_time = 0.0
