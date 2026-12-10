@@ -14,6 +14,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 [node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=319305643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.5)
 tracker = &"left_hand"
+pose = &"grip"
 
 [node name="OpenXRRenderModelManager" type="OpenXRRenderModelManager" parent="XROrigin3D/LeftHand" unique_id=513510642]
 tracker = 2
@@ -25,6 +26,7 @@ script = ExtResource("1_pq8q7")
 [node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=1137880696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, -0.5)
 tracker = &"right_hand"
+pose = &"grip"
 
 [node name="OpenXRRenderModelManager" type="OpenXRRenderModelManager" parent="XROrigin3D/RightHand" unique_id=1586100477]
 tracker = 3
