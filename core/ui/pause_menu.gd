@@ -20,14 +20,13 @@ var _controls: ControlsPanel
 func _ready() -> void:
 	add_to_group(&"world_menus")
 	top_level = true
-	var panel := QuadMesh.new()
-	panel.size = Vector2(0.9, 0.82)
-	WorldUtil.add_mesh(self, panel, WorldUtil.flat(Color(0.06, 0.05, 0.18), true), Vector3(0, -0.08, -0.02))
-	var title := WorldUtil.make_label("PAUSED", 80, Color(1.0, 0.6, 0.2))
+	WorldUtil.add_panel(self, Vector2(0.9, 0.82), Vector3(0, -0.08, -0.02), 0.012)
+	var title := WorldUtil.make_label("PAUSED", 80, WorldUtil.COLOR_TEXT)
 	title.pixel_size = text_pixel_size
 	title.position = Vector3(0, 0.2, 0)
 	add_child(title)
 	_add_button("RESUME", Vector3(0, 0.02, 0), resume_pressed.emit)
+	_buttons[0].primary = true
 	_add_button("RESTART", Vector3(0, -0.17, 0), restart_pressed.emit)
 	_add_button("CONTROLS", Vector3(0, -0.36, 0), show_controls.bind(true))
 	for child in get_children():

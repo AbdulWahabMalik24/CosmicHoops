@@ -1,6 +1,6 @@
 # world/ (Will)
 
-Hoop, scoring, round challenges, UI, space scenery and audio. Everything is built in code from Godot primitives and flat colours, so it stays within the Quest 2 budget and you can tune it from the inspector.
+Hoop, scoring, round challenges, UI, space scenery and audio. Everything is built in code from Godot primitives plus a few small shaders (no textures or audio files), so it stays within the Quest 2 budget and you can tune it from the inspector.
 
 ## Try it now (no headset, no GameManager needed)
 
@@ -15,16 +15,26 @@ The sandbox stands in for Alex's GameManager and balls. Once those exist, the sa
 
 | File | Covers | Checklist item |
 |---|---|---|
-| `hoop/hoop.tscn` | Rim, backboard, pole, `basket_scored()`, slide motion | Hoop, moving hoop |
+| `hoop/hoop.tscn` | Glass backboard, metal rim, net (`net.gdshader`), pole, `basket_scored()`, slide motion, score effects (net swish, rim flash, "+1") | Hoop, moving hoop |
 | `hoop/basket_detector.gd` | The scoring rule: a free ball's centre crosses the rim plane going down, inside the ring (checked every physics step, so fast, angled and slow shots all count) | Scoring |
 | `challenges/challenge_controller.tscn` | Applies `gravity_scale`, `hoop_motion` and `wind` from `round_started(config)` | Per-round gravity, cosmic wind |
-| `ui/hud.tscn` | Round name, timer, score and alien target | HUD |
-| `ui/menu_screens.tscn` | Start, round summary and final screens on one panel | Menus |
-| `ui/controls_panel.gd` | Controller layout with a BACK button; shown from the pause menu's CONTROLS button | Controls help |
-| `ui/laser_pointer.tscn` | Laser for menus; put it under each `XRController3D` | Laser pointer |
-| `environment/space_environment.tscn` | Sky, starfield (one draw call), planet, light, court floor | Environment |
-| `audio/audio_manager.tscn` | Swish, end-of-round buzzer, last-3-seconds beeps, ambient loop (placeholder tones for now) | Audio |
+| `ui/hud.tscn` | Scoreboard above the hoop: round name, timer with a time-left bar, score and alien target | HUD |
+| `ui/menu_screens.tscn` | Start (with CONTROLS), round summary (with a beat-the-alien badge) and final (big total, new best) screens on one panel | Menus |
+| `ui/controls_panel.gd` | Controller layout with a BACK button; shown from the start screen's and the pause menu's CONTROLS buttons | Controls help |
+| `ui/world_button.gd`, `ui/ui_panel.gdshader` | Glass buttons and panels used by every menu (also Alex's pause menu and Abdul's comfort panel) | |
+| `ui/laser_pointer.tscn` | Laser for menus; put it under each `XRController3D`. Fading beam, hit dot, hover buzz | Laser pointer |
+| `environment/space_environment.tscn` | Nebula sky and sun (`space_sky.gdshader`), floating court deck with markings (`court_floor.gdshader`), stars, ringed planet, moon, asteroid belt | Environment |
+| `audio/audio_manager.tscn`, `audio/synth.gd` | Score swish and chime, end-of-round horn, 3-2-1-GO and last-seconds beeps, UI clicks, ambient hum, all generated in code | Audio |
 | `world.tscn` | All of the above, positioned. **This is the one scene to instance in `main.tscn`** | |
+
+## Look and feel
+
+All colours, fonts and the glass panel live in `world_util.gd`, so every menu matches:
+
+- **Palette:** dark navy glass, cyan for lines and borders, basketball orange for the main action and the score, green and red for win and lose.
+- **Text:** the system's UI font (Segoe UI on Windows, Roboto on the Quest), rendered as MSDF so it stays sharp at any distance. Captions are small spaced capitals (`WorldUtil.make_caption`).
+- **Panels and buttons:** `WorldUtil.add_panel()` and `WorldButton`. Use `primary = true` for the one main action on a screen.
+- **Budget:** no real-time shadows, no post-processing, no textures. The environment is about 15 draw calls. The sky has no animation, so Godot bakes its reflections once.
 
 Layout: the player's shooting spot is the origin, facing -Z. The hoop is 5 m away at (0, 0, -5), the menu panel at (0, 1.4, -1.8) and the HUD above the backboard.
 

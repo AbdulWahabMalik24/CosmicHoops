@@ -52,6 +52,10 @@ func _ready() -> void:
 	if persist_best:
 		best = load_best()
 	get_tree().node_added.connect(_on_node_added)
+	# In a normal run Godot adds the first scene's nodes to the tree BEFORE this autoload is ready, so
+	# node_added never fires for that scene's hoop or menus and baskets would go uncounted. (Tests
+	# miss this because they load scenes after startup.) Catch the nodes that are already there.
+	_connect_existing.call_deferred(get_tree().root)
 
 
 # --- Court (the real game scene) --------------------------------------------------------------------
@@ -214,6 +218,12 @@ func _on_node_added(node: Node) -> void:
 		for signal_name in [&"start_pressed", &"next_pressed", &"play_again_pressed"]:
 			if not node.is_connected(signal_name, _reset_detached_score):
 				node.connect(signal_name, _reset_detached_score)
+
+
+func _connect_existing(node: Node) -> void:
+	_on_node_added(node)
+	for child in node.get_children():
+		_connect_existing(child)
 
 
 func _on_basket_scored() -> void:

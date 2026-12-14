@@ -23,10 +23,8 @@ var _close_button: WorldButton
 func _ready() -> void:
 	add_to_group(&"world_menus")
 	top_level = true
-	var panel := QuadMesh.new()
-	panel.size = Vector2(1.0, 0.95)
-	WorldUtil.add_mesh(self, panel, WorldUtil.flat(Color(0.06, 0.05, 0.18), true), Vector3(0, 0, -0.02))
-	_title = WorldUtil.make_label("COMFORT", 80, Color(1.0, 0.6, 0.2))
+	WorldUtil.add_panel(self, Vector2(1.0, 0.95), Vector3(0, 0, -0.02), 0.012)
+	_title = WorldUtil.make_label("COMFORT", 80, WorldUtil.COLOR_TEXT)
 	_title.pixel_size = text_pixel_size
 	_title.position = Vector3(0, 0.36, 0)
 	add_child(_title)
