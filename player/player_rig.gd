@@ -62,6 +62,10 @@ const PANEL_SCENE: PackedScene = preload("res://player/ui/comfort_panel.tscn")
 @export_range(0.0, 1.0) var glide_vignette := 0.5
 ## Seconds after start (or switching to smooth) before the lean centre is set automatically.
 @export var auto_calibrate_delay := 1.0
+## Turn the player toward the hoop (spawn_position / spawn_facing) once the headset starts tracking.
+## The headset's own "forward" is wherever its play area was set up, which can be any direction, so
+## without this the game can start with the hoop and the start menu behind the player.
+@export var face_hoop_on_start := true
 
 @export_group("Integration")
 @export var ball_group: StringName = &"balls"
@@ -83,6 +87,8 @@ var _aim_nodes := {}    # hand -> XRController3D on the aim pose
 var _trigger_down := {} # hand -> bool
 var _stick_ready := {}  # hand -> bool (snap-turn hysteresis)
 var _calibrate_timer := 0.0
+var _start_facing_done := false
+var _tracking_time := 0.0
 var _last_mode := -1
 var _tween: Tween
 
@@ -126,10 +132,13 @@ func _ready() -> void:
 		hand.button_pressed.connect(_on_button_pressed.bind(hand))
 	if origin.has_signal(&"pose_recentered"):
 		origin.connect(&"pose_recentered", recentre)
+	if origin.has_signal(&"focus_gained"):
+		origin.connect(&"focus_gained", _on_headset_focus_gained)
 	_calibrate_timer = auto_calibrate_delay
 
 
 func _process(delta: float) -> void:
+	_tick_start_facing(delta)
 	_tick_auto_calibration(delta)
 	for hand in hands():
 		_poll_teleport(hand)
@@ -392,6 +401,38 @@ func snap_turn(direction: int) -> void:
 ## Use where the head is now as the lean centre (smooth mode). Also called when the headset recentres.
 func recentre() -> void:
 	lean.calibrate(camera.position)
+
+
+## Once, at startup: as soon as the headset has tracked for a moment, put the player on the shooting
+## spot facing the hoop. Only runs with a real headset (use_xr), so tests and the desktop are unaffected.
+func _tick_start_facing(delta: float) -> void:
+	if _start_facing_done or not face_hoop_on_start:
+		return
+	if not get_viewport().use_xr or not _head_is_tracked():
+		return
+	_tracking_time += delta
+	if _tracking_time >= 0.3:  # let the first head poses settle
+		_start_facing_done = true
+		reset_to_spawn()
+
+
+## Putting the headset on (or coming back from the Meta menu) faces the hoop again, unless a round is
+## being played: the first facing may have happened while the headset sat on a desk pointing elsewhere.
+func _on_headset_focus_gained() -> void:
+	var gm := get_node_or_null(^"/root/GameManager")
+	if gm != null and gm.get(&"state") in [1, 2]:  # GameManager.State.COUNTDOWN, PLAYING
+		return
+	_start_facing_done = false
+	_tracking_time = 0.0
+
+
+## True once the headset reports a real head pose (XRCamera3D itself has no tracking flag).
+func _head_is_tracked() -> bool:
+	var head := XRServer.get_tracker(&"head") as XRPositionalTracker
+	if head == null:
+		return false
+	var pose := head.get_pose(&"default")
+	return pose != null and pose.has_tracking_data
 
 
 func _tick_auto_calibration(delta: float) -> void:

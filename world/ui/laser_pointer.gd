@@ -4,6 +4,8 @@ extends RayCast3D
 ## Shows a beam only while a menu is open (so it never fights teleport for the trigger),
 ## highlights WorldButtons and presses them with the trigger. The beam turns orange over a button,
 ## a dot marks where it hits, and the controller gives a tiny buzz when you move onto a button.
+## The beam follows the controller's AIM pose (straight out of the front of the controller) from
+## Abdul's rig, not the grip pose the hand nodes use, whose forward axis tilts steeply upward.
 
 const BEAM_SHADER := preload("res://world/ui/laser_beam.gdshader")
 
@@ -17,6 +19,7 @@ var _dot: MeshInstance3D
 var _dot_material: StandardMaterial3D
 var _target: WorldButton
 var _controller: XRController3D
+var _aim: XRController3D  ## the rig's aim-pose node for this hand, once found
 var _hover_sound: AudioStreamPlayer3D
 
 
@@ -60,6 +63,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_follow_aim_pose()
 	var active := always_on or _menu_open()
 	enabled = active
 	_beam.visible = active
@@ -79,6 +83,20 @@ func _physics_process(_delta: float) -> void:
 	_dot.visible = hit != null
 	if hit:
 		_dot.global_position = get_collision_point()
+
+
+## Point along the aim pose. The parent XRController3D still delivers the trigger presses.
+func _follow_aim_pose() -> void:
+	if _controller == null:
+		return
+	if _aim == null or not is_instance_valid(_aim):
+		var rig := get_tree().get_first_node_in_group(&"player_rig")
+		if rig and rig.has_method(&"aim_node"):
+			_aim = rig.call(&"aim_node", _controller) as XRController3D
+	if _aim and _aim.get_has_tracking_data():
+		top_level = true
+		global_transform = _aim.global_transform
+		force_raycast_update()
 
 
 func _on_controller_button(action_name: String) -> void:
