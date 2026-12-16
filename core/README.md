@@ -63,8 +63,9 @@ The GameManager only runs sessions while `core.tscn` is in the scene (`attach`).
 
 ## Grab and throw (Go-Go)
 
-- **Grip** grabs, letting go of the grip throws with your swing.
-- **Trigger while holding a ball** aims the shot instead: a dotted arc shows where the ball will go and turns green (with a tick on the controller) when it locks onto the hoop. Release the trigger to shoot. Teleport is off while a ball is in either hand, so the trigger never moves you mid-shot.
+- **Trigger** grabs, letting go of the trigger throws with your swing.
+- **Grip while holding a ball** aims the shot instead: a dotted arc shows where the ball will go and turns green (with a tick on the controller) when it locks onto the hoop. Release the grip to shoot. The grip is also teleport, which is off while a ball is in either hand, so the grip never moves you mid-shot.
+- The buttons are settings on `GoGoHand` (`grab_action = "trigger"`, `aim_action = "grip"`) and `PlayerRig` (`teleport_action = "grip"`), so they can be swapped back without code changes.
 - The virtual hand (blue sphere) follows your real hand 1:1 within two thirds of your arm length, then reaches further the more you extend, up to 3 m. Your arm length is learned as you reach (capped at 0.8 m), so there is no calibration step.
 - The ball nearest the virtual hand (within 0.18 m) glows. Only one hand can hold a ball; the other cannot take it.
 - **Throw speed** is your real hand's average velocity over the last 0.1 s, times 2, capped at 14 m/s. The ×2 makes up for the short arm swing you can do while standing still; change `throw_speed_scale` on `GoGoHand` after testing on the headset.
@@ -72,9 +73,9 @@ The GameManager only runs sessions while `core.tscn` is in the scene (`attach`).
 
 ## Aim assist (`grab/aim_assist.gd`, settings in `grab/go_go_settings.tres`)
 
-- **Trigger shots** lock onto the hoop when you point within 35 degrees of it (seen from above). A locked shot always goes in: it flies a high arc that drops into the rim at 52 degrees, allowing for the round's gravity (Moon Shot), wind, and where the sliding hoop will be when the ball arrives (`Hoop.predicted_rim_position`). Pointing further away throws the same arc where you point, and misses.
-- **Grip throws** at least 1.2 m/s and within 35 degrees of the hoop are assisted. Within about 17 degrees they become a clean shot; between 17 and 35 degrees the help fades out, so a wild throw still misses. Drops and gentle hand-offs are left alone.
-- Tune it in `go_go_settings.tres`: `aim_assist` (0 = off, 1 = full), `assist_cone_degrees`, `trigger_aim_lock`, `entry_degrees`.
+- **Aimed shots** (grip) lock onto the hoop when you point within 35 degrees of it (seen from above). A locked shot always goes in: it flies a high arc that drops into the rim at 52 degrees, allowing for the round's gravity (Moon Shot), wind, and where the sliding hoop will be when the ball arrives (`Hoop.predicted_rim_position`). Pointing further away throws the same arc where you point, and misses.
+- **Swing throws** (let go of the trigger) at least 1.2 m/s and within 35 degrees of the hoop are assisted. Within about 17 degrees they become a clean shot; between 17 and 35 degrees the help fades out, so a wild throw still misses. Drops and gentle hand-offs are left alone.
+- Tune it in `go_go_settings.tres`: `aim_assist` (0 = off, 1 = full), `assist_cone_degrees`, `aim_lock`, `entry_degrees`.
 - Releases always start from the virtual hand. Jolt can report a frozen ball one physics step behind (just after a grab, still in the rack), and `Basketball.release()` places the ball before unfreezing it.
 
 ## Answers to Will's contract questions (`world/README.md`)

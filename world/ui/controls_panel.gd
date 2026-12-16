@@ -9,9 +9,9 @@ extends Node3D
 signal back_pressed()
 
 const CONTROLS := [
-	["GRIP", "Grab a ball, let go to throw"],
-	["TRIGGER + BALL", "Aim the shot, let go to shoot"],
-	["TRIGGER", "Aim a teleport, let go to move"],
+	["TRIGGER", "Grab a ball, let go to throw"],
+	["GRIP + BALL", "Aim the shot, let go to shoot"],
+	["GRIP", "Aim a teleport, let go to move"],
 	["STICK WHILE AIMING", "Pick the way you face"],
 	["STICK LEFT / RIGHT", "Snap turn"],
 	["A / X", "Back to the shooting spot"],

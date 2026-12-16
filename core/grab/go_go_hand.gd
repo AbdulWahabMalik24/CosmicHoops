@@ -3,14 +3,15 @@ extends Node3D
 ## Go-Go grab and throw for one hand (PRD B2, B3, B5). Put core/grab/go_go_hand.tscn under each
 ## XRController3D (main.tscn does).
 ##
-## Controls: GRIP grabs, letting go of the grip throws with your hand's swing. While you hold a ball the
-## TRIGGER aims instead: an arc shows where the ball will go (green when it locks onto the hoop) and
-## releasing the trigger shoots. Teleport is off while a ball is in either hand (player_rig.gd), so the
-## trigger never moves you during a shot.
+## Controls (button names are the `grab_action` / `aim_action` settings below):
+## TRIGGER grabs, letting go of the trigger throws with your hand's swing. While you hold a ball the
+## GRIP aims instead: an arc shows where the ball will go (green when it locks onto the hoop) and
+## releasing the grip shoots. Teleport (also on the grip, player_rig.gd) is off while a ball is in
+## either hand, so the grip never moves you during a shot.
 ##
 ## Each frame it estimates the chest from the headset, measures how far the real hand is from it, maps
 ## that through Go-Go (GoGoSettings) and places a virtual hand (the blue sphere) along the same direction.
-## Squeeze grip with the virtual hand on a ball to hold it; let go to throw it with the REAL hand's speed
+## Pull the trigger with the virtual hand on a ball to hold it; let go to throw it with the REAL hand's speed
 ## (the virtual hand moves many times faster near full extension, which would make throws wild).
 
 signal ball_grabbed(ball: Basketball)
@@ -18,6 +19,10 @@ signal ball_thrown(ball: Basketball, velocity: Vector3)
 signal aim_lock_changed(locked: bool)
 
 @export var settings: GoGoSettings
+## OpenXR float action that grabs (hold) and throws (let go).
+@export var grab_action: StringName = &"trigger"
+## OpenXR float action that aims a shot while holding a ball (let go to shoot).
+@export var aim_action: StringName = &"grip"
 ## Grab radius (m) around the virtual hand.
 @export var grab_radius := 0.18
 @export_range(0.0, 1.0) var press_threshold := 0.7
@@ -42,7 +47,7 @@ var real_distance := 0.0
 var virtual_distance := 0.0
 var held_ball: Basketball = null
 var candidate: Basketball = null
-## True while the trigger is held with a ball in this hand (aiming a shot).
+## True while the aim button (grip) is held with a ball in this hand (aiming a shot).
 var aiming := false
 ## True while an aimed shot is locked onto the hoop.
 var aim_locked := false
@@ -50,8 +55,8 @@ var aim_locked := false
 var last_throw_assisted := false
 var hoop_velocity := Vector3.ZERO
 
-var _grip_down := false
-var _trigger_down := false
+var _grab_down := false
+var _aim_down := false
 var _hoop: Hoop
 var _challenges: ChallengeController
 var _rim_previous := Vector3.INF
@@ -80,19 +85,19 @@ func _process(delta: float) -> void:
 	update_virtual_hand()
 	_record_sample()
 	track_hoop(delta)
-	var grip := controller.get_float(&"grip")
-	if not _grip_down and grip >= press_threshold:
-		_grip_down = true
+	var grab := controller.get_float(grab_action)
+	if not _grab_down and grab >= press_threshold:
+		_grab_down = true
 		try_grab()
-	elif _grip_down and grip <= release_threshold:
-		_grip_down = false
+	elif _grab_down and grab <= release_threshold:
+		_grab_down = false
 		throw()
-	var trigger := controller.get_float(&"trigger")
-	if not _trigger_down and trigger >= press_threshold:
-		_trigger_down = true
+	var aim := controller.get_float(aim_action)
+	if not _aim_down and aim >= press_threshold:
+		_aim_down = true
 		begin_shot_aim()
-	elif _trigger_down and trigger <= release_threshold:
-		_trigger_down = false
+	elif _aim_down and aim <= release_threshold:
+		_aim_down = false
 		release_shot()
 	update_selection()
 	_update_held_ball()
@@ -185,7 +190,7 @@ func throw() -> Vector3:
 
 # --- Aiming and aim assist -------------------------------------------------------------------------
 
-## Trigger pressed: start aiming if this hand holds a ball.
+## Aim button (grip) pressed: start aiming if this hand holds a ball.
 func begin_shot_aim() -> bool:
 	if held_ball == null:
 		return false
@@ -194,7 +199,7 @@ func begin_shot_aim() -> bool:
 	return true
 
 
-## Trigger released: shoot the aimed ball.
+## Aim button (grip) released: shoot the aimed ball.
 func release_shot() -> Vector3:
 	if not aiming or held_ball == null:
 		_end_aim()
@@ -228,7 +233,7 @@ func ideal_shot(from: Vector3) -> Dictionary:
 		1.0 / Engine.physics_ticks_per_second, target_at)
 
 
-## Velocity for a trigger-aimed shot. Pointing within the assist cone locks onto the hoop; otherwise the
+## Velocity for an aimed shot (grip held). Pointing within the assist cone locks onto the hoop; otherwise the
 ## ball flies the same kind of arc toward where you point (and misses).
 func aimed_shot_velocity() -> Vector3:
 	var from := virtual_position  # where the held ball is (see throw())
@@ -242,7 +247,7 @@ func aimed_shot_velocity() -> Vector3:
 		return AimAssist.solve(from, from + flat * 5.0 + Vector3.UP * (3.05 - from.y), shot_acceleration(),
 			settings.entry_degrees, 1.0 / Engine.physics_ticks_per_second).velocity
 	var to_hoop: Vector3 = shot.target - from
-	aim_locked = settings.trigger_aim_lock and settings.aim_assist > 0.0 \
+	aim_locked = settings.aim_lock and settings.aim_assist > 0.0 \
 		and AimAssist.flat_angle(direction, to_hoop) <= settings.assist_cone_degrees
 	_notify_lock(was_locked)
 	if aim_locked:
@@ -257,7 +262,7 @@ func aimed_shot_velocity() -> Vector3:
 		1.0 / Engine.physics_ticks_per_second).velocity
 
 
-## Grip throw: a throw roughly toward the hoop is turned into a clean shot. We work out where the throw
+## Swing throw (let go of the trigger): a throw roughly toward the hoop is turned into a clean shot. We work out where the throw
 ## would come down at rim height, move that point toward the rim by the assist strength (all the way
 ## when you throw within half the cone) and fly the same high arc to it. Drops, gentle hand-offs and
 ## throws well away from the hoop are left alone.

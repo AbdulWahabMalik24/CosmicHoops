@@ -1,7 +1,7 @@
 class_name LaserPointer
 extends RayCast3D
 ## Menu laser pointer. Add laser_pointer.tscn as a child of an XRController3D.
-## Shows a beam only while a menu is open (so it never fights teleport for the trigger),
+## Shows a beam only while a menu is open (so it never fights grabbing for the trigger),
 ## highlights WorldButtons and presses them with the trigger. The beam turns orange over a button,
 ## a dot marks where it hits, and the controller gives a tiny buzz when you move onto a button.
 ## The beam follows the controller's AIM pose (straight out of the front of the controller) from

@@ -214,5 +214,78 @@ func _run() -> void:
 	hand.settings.aim_assist = 1.0
 	side.respawn()
 
+	# ---- 5. Button layout: trigger grabs/throws, grip aims shots and teleports ---------------------------
+	check(hand.grab_action == &"trigger" and hand.aim_action == &"grip" and rig.teleport_action == &"grip", "buttons: trigger grabs, grip aims shots and teleports")
+	var rows: Array = ControlsPanel.CONTROLS.map(func(r): return r[0] + "=" + r[1])
+	check(rows.has("TRIGGER=Grab a ball, let go to throw") and rows.has("GRIP + BALL=Aim the shot, let go to shoot") and rows.has("GRIP=Aim a teleport, let go to move"), "the CONTROLS panel matches")
+	# Drive the real input path: a fake right-hand controller tracker fed to XRController3D.get_float.
+	var tracker := XRControllerTracker.new()
+	tracker.name = &"right_hand"
+	tracker.type = XRServer.TRACKER_CONTROLLER
+	XRServer.add_tracker(tracker)
+	tracker.set_input(&"trigger", 0.0)
+	tracker.set_input(&"grip", 0.0)
+	await process_frame
+	check(is_equal_approx(right.get_float(&"trigger"), 0.0), "fake controller connected")
+	gm.countdown_seconds = 0
+	gm.start_session()  # grabbing is only allowed during a round
+	await process_frame
+	check(gm.state == gm.State.PLAYING, "a round is running")
+	var target_ball := rack.balls[0]
+	target_ball.respawn()
+	hand.set_process(true)
+	var origin_node: XROrigin3D = scene.get_node("XROrigin3D")
+	var place_hand := func(world: Vector3) -> void:  # the controller now follows the tracker's pose
+		var pose := origin_node.global_transform.affine_inverse() * Transform3D(Basis(), world)
+		for pose_name in [&"default", &"grip", &"aim"]:
+			tracker.set_pose(pose_name, pose, Vector3.ZERO, Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH)
+	var lo := 0.0
+	var hi := hand.settings.arm_length + 0.3
+	var chest := hand.chest_position()
+	var to_ball := target_ball.global_position - chest
+	for i in 40:
+		var mid := (lo + hi) / 2.0
+		if hand.settings.map_distance(mid) < to_ball.length(): lo = mid
+		else: hi = mid
+	place_hand.call(chest + to_ball.normalized() * lo)
+	await process_frame
+	await process_frame
+	check(hand.candidate == target_ball, "the virtual hand is on a ball")
+	tracker.set_input(&"grip", 1.0)
+	await process_frame
+	check(hand.held_ball == null, "squeezing the GRIP does not grab")
+	tracker.set_input(&"grip", 0.0)
+	await process_frame
+	tracker.set_input(&"trigger", 1.0)
+	await process_frame
+	check(hand.held_ball == target_ball, "pulling the TRIGGER grabs the ball")
+	check(not rig.begin_aim(right), "holding the ball: no teleport")
+	tracker.set_input(&"grip", 1.0)
+	await process_frame
+	check(hand.aiming, "squeezing the GRIP with a ball aims the shot")
+	rig.call("_poll_teleport", right)
+	check(rig.aiming_hand == null, "...and does not start a teleport")
+	tracker.set_input(&"grip", 0.0)
+	await process_frame
+	check(hand.held_ball == null and not target_ball.is_held(), "letting go of the GRIP shoots")
+	await process_frame
+	tracker.set_input(&"trigger", 0.0)
+	await process_frame
+	check(hand.held_ball == null, "letting go of the trigger afterwards does nothing more")
+	target_ball.respawn()
+	# Teleport now listens to the grip, not the trigger (empty hands).
+	tracker.set_input(&"trigger", 1.0)
+	rig.call("_poll_teleport", right)
+	check(rig.aiming_hand == null, "empty hands: the TRIGGER does not teleport")
+	tracker.set_input(&"trigger", 0.0)
+	rig.call("_poll_teleport", right)
+	tracker.set_input(&"grip", 1.0)
+	rig.call("_poll_teleport", right)
+	check(rig.aiming_hand == right, "empty hands: squeezing the GRIP aims a teleport")
+	tracker.set_input(&"grip", 0.0)
+	rig.call("_poll_teleport", right)
+	check(rig.aiming_hand == null, "letting go of the GRIP ends the teleport aim")
+	XRServer.remove_tracker(tracker)
+
 	print("\naim_assist: %s" % ("ALL PASSED" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)
