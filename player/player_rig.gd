@@ -9,8 +9,8 @@ extends Node
 ##   reset_to_spawn()               back to the shooting spot, facing the hoop
 ##   set_movement_mode(mode)        ComfortSettings.Movement.TELEPORT or .SMOOTH
 ##
-## Controls (grab is the grip and belongs to the ball code, so it is never read here):
-##   Trigger (hold)           aim the teleport arc; release to glide there      [teleport mode]
+## Controls (grab is the trigger and belongs to the ball code, so it is never read here):
+##   Grip (hold)              aim the teleport arc; release to glide there      [teleport mode]
 ##   Thumbstick while aiming  choose the direction you face on arrival           [teleport mode]
 ##   Lean from your centre    move; farther = faster                             [smooth mode]
 ##   Thumbstick left / right  snap turn
@@ -19,7 +19,7 @@ extends Node
 ##
 ## Locomotion pauses while any menu is open (Will's laser pointer uses the trigger then), while the game
 ## loop has disabled movement, and while a ball is held: smooth movement stops (so leaning to shoot never
-## moves you) and the trigger aims the shot instead of a teleport.
+## moves you) and the grip aims the shot instead of a teleport.
 
 signal teleported(head_position: Vector3)
 signal placed(head_position: Vector3)
@@ -46,6 +46,8 @@ const PANEL_SCENE: PackedScene = preload("res://player/ui/comfort_panel.tscn")
 @export var max_teleport_distance := 10.0
 ## Length of the glide to the destination (s). 0 = instant jump.
 @export var glide_time := 0.2
+## OpenXR float action that aims and confirms a teleport (the trigger grabs balls).
+@export var teleport_action: StringName = &"grip"
 @export_range(0.0, 1.0) var trigger_press := 0.6
 @export_range(0.0, 1.0) var trigger_release := 0.3
 @export_range(0.0, 1.0) var stick_deadzone := 0.5
@@ -84,7 +86,7 @@ var comfort_panel: ComfortPanel
 
 var _aims := {}         # hand -> TeleportAim
 var _aim_nodes := {}    # hand -> XRController3D on the aim pose
-var _trigger_down := {} # hand -> bool
+var _teleport_down := {} # hand -> bool
 var _stick_ready := {}  # hand -> bool (snap-turn hysteresis)
 var _calibrate_timer := 0.0
 var _start_facing_done := false
@@ -117,7 +119,7 @@ func _ready() -> void:
 	add_child(comfort_panel)
 
 	for hand in hands():
-		_trigger_down[hand] = false
+		_teleport_down[hand] = false
 		_stick_ready[hand] = true
 		var aim_node := XRController3D.new()
 		aim_node.name = String(hand.name) + "Aim"
@@ -276,7 +278,7 @@ func is_valid_teleport_target(point: Vector3) -> bool:
 # --- Teleport -------------------------------------------------------------------------------------
 
 func begin_aim(hand: XRController3D) -> bool:
-	# With a ball in either hand the trigger aims the shot (core/grab/go_go_hand.gd), never a teleport.
+	# With a ball in either hand the grip aims the shot (core/grab/go_go_hand.gd), never a teleport.
 	if settings.movement != ComfortSettings.Movement.TELEPORT or not can_move() or is_holding_ball():
 		return false
 	if aiming_hand != null and aiming_hand != hand:
@@ -357,12 +359,12 @@ func _stop_glide() -> void:
 
 
 func _poll_teleport(hand: XRController3D) -> void:
-	var trigger := hand.get_float(&"trigger")
-	if not _trigger_down[hand] and trigger >= trigger_press:
-		_trigger_down[hand] = true
+	var pressed := hand.get_float(teleport_action)
+	if not _teleport_down[hand] and pressed >= trigger_press:
+		_teleport_down[hand] = true
 		begin_aim(hand)
-	elif _trigger_down[hand] and trigger <= trigger_release:
-		_trigger_down[hand] = false
+	elif _teleport_down[hand] and pressed <= trigger_release:
+		_teleport_down[hand] = false
 		end_aim(hand)
 	if aiming_hand == hand:
 		update_aim(hand, hand.get_vector2(&"primary"))
@@ -374,7 +376,7 @@ func _poll_teleport(hand: XRController3D) -> void:
 ## the centre between turns, and a hand that is aiming a teleport uses its stick for direction instead.
 func process_stick(hand: XRController3D, x: float) -> void:
 	if hand == aiming_hand:
-		_stick_ready[hand] = false  # avoid a turn when the trigger is released with the stick held over
+		_stick_ready[hand] = false  # avoid a turn when the grip is released with the stick held over
 		return
 	if _stick_ready.get(hand, true):
 		if absf(x) >= snap_threshold:

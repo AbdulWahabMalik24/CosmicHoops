@@ -95,13 +95,14 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
 ## Controls (planned)
 
-One input map for the whole game. Grab uses the **grip only**; the trigger belongs to teleport and menus.
+One input map for the whole game. The **trigger** grabs and throws (and clicks menu buttons); the **grip** aims shots and teleports. The button names are settings (`grab_action` / `aim_action` on `GoGoHand`, `teleport_action` on `PlayerRig`).
 
 | Input | Action |
 |---|---|
-| Grip | Grab and hold a ball with that hand. Release to throw (aim assist helps throws toward the hoop) |
-| Trigger while holding a ball | Aim the shot: a dotted arc turns green when it locks onto the hoop. Release to shoot |
-| Trigger (hold), empty hands | Aim the teleport arc. Release to teleport |
+| Trigger | Grab and hold a ball with that hand. Release to throw (aim assist helps throws toward the hoop) |
+| Grip while holding a ball | Aim the shot: a dotted arc turns green when it locks onto the hoop. Release to shoot |
+| Grip (hold), empty hands | Aim the teleport arc. Release to teleport |
+| Trigger with a menu open | Press the button the laser points at |
 | Thumbstick while aiming | Choose the direction you will face on arrival |
 | Thumbstick left / right | Snap turn 45 degrees |
 | A / X | Smooth mode: re-centre. Teleport mode: back to the shooting spot |
@@ -225,7 +226,7 @@ This split is a proposal. Swap freely, but keep each area with one owner.
 | Risk | Plan |
 |---|---|
 | Lean-to-move conflicts with the shooting posture | Teleport is the default. Smooth movement is optional and disabled while holding a ball |
-| Grab and teleport both used the trigger in earlier work | Grab uses the grip only. The trigger is for teleport and menus |
+| Grab and teleport both used the trigger in earlier work | Grab is on the trigger, teleport and shot aiming on the grip. Teleport is off while a ball is held |
 | Low-gravity or moving-hoop physics feels wrong or tunnels | Keep continuous collision detection on and tune from `RoundConfig` |
 | Not enough headset time | Book headset slots per person per day, and keep game logic testable headless |
 | Frame rate below 72 FPS | Stay within the budget above and profile at M2 and M3 |

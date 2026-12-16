@@ -41,7 +41,7 @@ Layout: the player's shooting spot is the origin, facing -Z. The hoop is 5 m awa
 ## Wiring into the game
 
 - The skeleton's main scene is `res://root.tscn` (there's no `main.tscn` yet). Instance `world/world.tscn` in whichever becomes the main scene (by PR, per the git rules).
-- Add `world/ui/laser_pointer.tscn` as a child of `XROrigin3D/LeftHand` and `XROrigin3D/RightHand`. It only shows while a menu is open, so it never clashes with teleport on the trigger. `trigger_click` is in `openxr_action_map.tres`, so the default action name works.
+- Add `world/ui/laser_pointer.tscn` as a child of `XROrigin3D/LeftHand` and `XROrigin3D/RightHand`. It only shows while a menu is open, so it never clashes with grabbing on the trigger. `trigger_click` is in `openxr_action_map.tres`, so the default action name works.
 - `root.tscn` has no `WorldEnvironment`, so leave **Add World Environment** ticked on SpaceEnvironment.
 - Running `root.tscn` without a headset quits straight away (`utils/xr_origin_3d.gd` calls `quit()` when OpenXR fails). Use `world/dev/world_sandbox.tscn` for desktop testing; it has no XR origin, so it keeps running.
 - The project uses **Jolt Physics** with the physics tick matched to the headset refresh rate (72-120 Hz). The hoop's moving trimesh rim and the scoring sensors are fine under Jolt, but check rim bounces on device.
