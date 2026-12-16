@@ -5,7 +5,8 @@
 [ext_resource type="Resource" path="res://core/rounds/01_home_court.tres" id="3_r1"]
 [ext_resource type="Resource" path="res://core/rounds/02_moon_shot.tres" id="4_r2"]
 [ext_resource type="Resource" path="res://core/rounds/03_drifting_hoop.tres" id="5_r3"]
+[ext_resource type="Resource" path="res://core/rounds/04_asteroid_field.tres" id="6_r4"]
 
 [node name="GameManager" type="Node"]
 script = ExtResource("1_gm")
-rounds = Array[ExtResource("2_cfg")]([ExtResource("3_r1"), ExtResource("4_r2"), ExtResource("5_r3")])
+rounds = Array[ExtResource("2_cfg")]([ExtResource("3_r1"), ExtResource("4_r2"), ExtResource("5_r3"), ExtResource("6_r4")])

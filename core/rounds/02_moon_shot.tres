@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 name = "Moon Shot"
-duration = 60.0
-gravity_scale = 0.4
+duration = 45.0
+gravity_scale = 0.3
 hoop_motion = "none"
 alien_score = 8

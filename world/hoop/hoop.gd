@@ -104,7 +104,7 @@ func _build() -> void:
 	# so rim and board collisions push balls correctly when the hoop slides.
 	_body = AnimatableBody3D.new()
 	_body.name = "HoopBody"
-	_body.sync_to_physics = true
+	_body.sync_to_physics = false  # moved directly each physics frame (see ChallengeController's rocks)
 	_body.collision_layer = WorldUtil.LAYER_WORLD
 	_body.collision_mask = 0
 	add_child(_body)

@@ -1,6 +1,6 @@
 # Cosmic Hoops
 
-A short, arcade-style **VR basketball game set in space** for the Meta Quest. You get 60 seconds per round to score as many baskets as you can, and every round changes the physics (low gravity, a drifting hoop) so you have to adjust each shot.
+A short, arcade-style **VR basketball game set in space** for the Meta Quest. You get 45 seconds per round to score as many baskets as you can, and every round changes the challenge (low gravity, a drifting hoop, an asteroid field) so you have to adjust each shot.
 
 > **Status: pre-alpha, MVP in progress.** Target: a playable MVP on **Wed, Dec 16, 2026**. Anything marked *planned* below is not built yet. The full plan is in the Product Requirements Document (PRD).
 
@@ -30,15 +30,16 @@ A short, arcade-style **VR basketball game set in space** for the Meta Quest. Yo
 
 **Goal:** Score as many baskets as possible before the timer runs out, then beat your best score.
 
-A session is three rounds of 60 seconds, about 4 minutes in total:
+A session is four rounds of 45 seconds, about 4 minutes in total:
 
-`Start screen` > `Countdown` > `Round 1` > `Round summary` > `Round 2` > `Round 3` > `Final screen` (score, best score, Play Again)
+`Start screen` > `Countdown` > `Round 1` > `Round summary` > `Round 2` > `Round 3` > `Round 4` > `Final screen` (score, best score, Play Again)
 
 | Round | Name | Ball gravity | Hoop | Priority |
 |---|---|---|---|---|
 | 1 | Home Court | 1.0 | Fixed | Must have |
-| 2 | Moon Shot | 0.4 | Fixed | Must have |
+| 2 | Moon Shot | 0.3 | Fixed | Must have |
 | 3 | Drifting Hoop | 0.7 | Slides side to side (about 1.5 m, 0.5 m/s) | Should have |
+| 4 | Asteroid Field | 0.85 | Fixed; 8 asteroids fly across the court in front of it (in from space, out the other side) and balls bounce off them | Added Dec 16 |
 | Stretch | Cosmic Wind | 1.0 | Fixed, a sideways force pushes the ball in flight | If time allows |
 
 **Rules**
@@ -54,7 +55,7 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 **Game loop and state (Alex)** (built and tested headless; on-device check pending, see `core/README.md`)
 
 - [x] State machine: Menu, Countdown, Playing, RoundSummary, Final
-- [x] 60 s round timer and score counter
+- [x] 45 s round timer and score counter
 - [x] Rounds driven by `RoundConfig` data
 - [x] Restart from the final screen and the pause menu
 - [x] Best score, saved between sessions (*should have*)
@@ -165,7 +166,7 @@ Each person owns a folder, which keeps merges small. The layout below is the pla
 | GameManager signals | `state_changed(state)`, `round_started(config)`, `round_ended(round_score)`, `session_ended(total, best)`, `time_changed(seconds_left)`, `score_changed(score)`, `countdown_changed(n)`, `paused_changed(paused)` |
 | GameManager calls | `start_session()`, `next_round()`, `restart()`, `toggle_pause()` |
 | Hoop signal | `basket_scored()` |
-| `RoundConfig` | `name`, `duration`, `gravity_scale`, `hoop_motion` (none / slide), `wind` (vector), `alien_score` |
+| `RoundConfig` | `name`, `duration`, `gravity_scale`, `hoop_motion` (none / slide), `wind` (vector), `alien_score`, `asteroids` (count) |
 | Ball API | `grab(hand)`, `release(velocity)`, `respawn()`, `is_held()`; group `balls`, layer 2 |
 | Player API | `place_at(position, facing)`, `set_movement_enabled(bool)` |
 

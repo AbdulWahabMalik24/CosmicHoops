@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 name = "Drifting Hoop"
-duration = 60.0
+duration = 45.0
 gravity_scale = 0.7
 hoop_motion = "slide"
 alien_score = 7

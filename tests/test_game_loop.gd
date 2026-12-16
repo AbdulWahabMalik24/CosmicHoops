@@ -70,8 +70,8 @@ func _run() -> void:
 	gm = root.get_node_or_null("GameManager")
 	check(gm != null, "GameManager autoload exists at /root/GameManager")
 	var names: Array = gm.rounds.map(func(r): return r.name)
-	check(names == ["Home Court", "Moon Shot", "Drifting Hoop"], "three rounds from core/rounds/: %s" % [names])
-	check(gm.rounds[1].gravity_scale == 0.4 and gm.rounds[2].hoop_motion == "slide" and gm.rounds[0].duration == 60.0, "round data matches the PRD (60 s, moon gravity 0.4, sliding hoop)")
+	check(names == ["Home Court", "Moon Shot", "Drifting Hoop", "Asteroid Field"], "four rounds from core/rounds/: %s" % [names])
+	check(gm.rounds[1].gravity_scale == 0.3 and gm.rounds[2].hoop_motion == "slide" and gm.rounds[3].asteroids > 0 and gm.rounds.all(func(r): return r.duration == 45.0), "round data: 45 s rounds, moon gravity 0.3, sliding hoop, asteroid field")
 	check(not gm.is_attached() and gm.can_grab(), "no court attached yet: no sessions, grabbing allowed (tests, sandboxes)")
 	gm.start_session()
 	check(gm.state == gm.State.MENU, "start_session does nothing without a court")
@@ -162,7 +162,7 @@ func _run() -> void:
 	floater.global_position = Vector3(3, 2, 3)
 	floater.release(Vector3.ZERO)
 	await wait(0.1)
-	check(near(floater.gravity_scale, 0.4, 0.001), "Will's ChallengeController gives balls moon gravity (0.4)")
+	check(near(floater.gravity_scale, 0.3, 0.001), "Will's ChallengeController gives balls moon gravity (0.3)")
 	floater.respawn()
 	gm.toggle_pause()
 	var time_at_pause: float = gm.time_left
@@ -180,20 +180,24 @@ func _run() -> void:
 	check(gm.round_index == 0 and gm.state == gm.State.COUNTDOWN and not gm.paused and not pause_menu.is_open() and gm.total == 0, "RESTART from pause goes back to round 1")
 
 	# ---- 6. Full session to the final screen, then play again -------------------------------------
-	for i in 3:
+	var round_count: int = gm.rounds.size()
+	for i in round_count:
 		await wait_for_state(gm.State.PLAYING)
+		if gm.rounds[i].asteroids > 0:
+			check(challenges.asteroid_count() == gm.rounds[i].asteroids, "the asteroid round builds its field")
 		drop_through_hoop(rack.balls[i], hoop)
-		await wait_for_state(gm.State.ROUND_SUMMARY if i < 2 else gm.State.FINAL)
-		if i < 2:
+		await wait_for_state(gm.State.ROUND_SUMMARY if i < round_count - 1 else gm.State.FINAL)
+		if i < round_count - 1:
 			menus.get("_button").press()
 			await process_frame
-	check(gm.state == gm.State.FINAL and gm.total == 3, "three rounds, one basket each: total 3")
-	check(count("session_ended") == 1 and last("session_ended")[1] == 3 and last("session_ended")[2] == 3, "session_ended(total 3, best 3)")
-	check(str(menus.get("_title").text) == "GAME OVER" and str(menus.get("_body").text).contains("Best: 3"), "final screen shows total and best")
+	check(gm.state == gm.State.FINAL and gm.total == 4, "four rounds, one basket each: total 4")
+	check(challenges.asteroid_count() == 0, "the asteroid field is cleared when its round ends")
+	check(count("session_ended") == 1 and last("session_ended")[1] == 4 and last("session_ended")[2] == 4, "session_ended(total 4, best 4)")
+	check(str(menus.get("_title").text) == "GAME OVER" and str(menus.get("_body").text).contains("Best: 4"), "final screen shows total and best")
 	check(hoop.motion == Hoop.Motion.NONE, "the sliding hoop stops after the session")
 	menus.get("_button").press()  # PLAY AGAIN
 	await process_frame
-	check(gm.round_index == 0 and gm.total == 0 and gm.best == 3 and gm.state == gm.State.COUNTDOWN, "PLAY AGAIN restarts at round 1; best is kept")
+	check(gm.round_index == 0 and gm.total == 0 and gm.best == 4 and gm.state == gm.State.COUNTDOWN, "PLAY AGAIN restarts at round 1; best is kept")
 
 	# ---- 7. Best score saved between sessions ----------------------------------------------------
 	var path := "user://test_scores.cfg"

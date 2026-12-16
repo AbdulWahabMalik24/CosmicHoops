@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RoundConfig" format=3]
+
+[ext_resource type="Script" path="res://core/round_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+name = "Asteroid Field"
+duration = 45.0
+gravity_scale = 0.85
+hoop_motion = "none"
+alien_score = 5
+asteroids = 8

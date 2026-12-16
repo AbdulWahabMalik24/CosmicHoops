@@ -84,7 +84,7 @@ func on_round_started(config: Variant) -> void:
 
 
 func show_start() -> void:
-	_show(Screen.START, "Three rounds  ·  sixty seconds", "COSMIC HOOPS", "START")
+	_show(Screen.START, _session_text(), "COSMIC HOOPS", "START")
 	_body.text = "Score as many baskets as you can.\nGrip to grab, let go to throw. Hold the trigger to aim."
 	_body.position.y = 0.03
 	_controls_button.visible = true
@@ -156,6 +156,16 @@ func _set_badge(text: String, color: Color) -> void:
 	_badge_material.set_shader_parameter(&"fill_top", Color(color.r * 0.25, color.g * 0.25, color.b * 0.25, 0.85))
 	_badge_material.set_shader_parameter(&"fill_bottom", Color(color.r * 0.15, color.g * 0.15, color.b * 0.15, 0.85))
 	_badge_material.set_shader_parameter(&"border_color", Color(color.r, color.g, color.b, 0.8))
+
+
+## "4 rounds · 45 seconds", read from the GameManager's rounds so it stays true if they change.
+func _session_text() -> String:
+	var gm := WorldUtil.game_manager(self)
+	var rounds: Array = gm.get(&"rounds") if gm and &"rounds" in gm else []
+	if rounds.is_empty():
+		return "4 rounds  ·  45 seconds"
+	var seconds := int(WorldUtil.config_field(rounds[0], "duration", 45.0))
+	return "%d rounds  ·  %d seconds" % [rounds.size(), seconds]
 
 
 func _round_progress_text() -> String:

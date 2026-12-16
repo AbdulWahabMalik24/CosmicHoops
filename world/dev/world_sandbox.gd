@@ -4,13 +4,14 @@ extends Node3D
 ##   Click a menu button    start / next round / play again (fakes the game loop)
 ##   Space                  drop a ball straight through the hoop
 ##   T                      throw a ball from the shooting spot at the rim
-##   1 / 2 / 3              jump to round 1 / 2 / 3 rules
+##   1 / 2 / 3 / 4          jump to round 1 / 2 / 3 / 4 rules (4 = asteroid field)
 ## Remove nothing here when the real GameManager lands; this scene never runs in the game.
 
 const ROUNDS := [
-	{"name": "Home Court", "duration": 60.0, "gravity_scale": 1.0, "hoop_motion": "none", "alien_score": 8},
-	{"name": "Moon Shot", "duration": 60.0, "gravity_scale": 0.4, "hoop_motion": "none", "alien_score": 10},
-	{"name": "Drifting Hoop", "duration": 60.0, "gravity_scale": 0.7, "hoop_motion": "slide", "alien_score": 7},
+	{"name": "Home Court", "duration": 45.0, "gravity_scale": 1.0, "hoop_motion": "none", "alien_score": 6},
+	{"name": "Moon Shot", "duration": 45.0, "gravity_scale": 0.3, "hoop_motion": "none", "alien_score": 8},
+	{"name": "Drifting Hoop", "duration": 45.0, "gravity_scale": 0.7, "hoop_motion": "slide", "alien_score": 7},
+	{"name": "Asteroid Field", "duration": 45.0, "gravity_scale": 0.85, "hoop_motion": "none", "alien_score": 5, "asteroids": 8},
 ]
 
 @onready var _hoop: Hoop = $World/Hoop
@@ -60,6 +61,7 @@ func _start_round(index: int) -> void:
 func _end_round() -> void:
 	_audio.play(_audio.buzzer)
 	_total += _hud.score
+	_challenges.clear_asteroids()
 	if _round < ROUNDS.size() - 1:
 		_menus.show_summary(_hud.score)
 	else:
@@ -76,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_spawn_ball(_hoop.rim_global_position() + Vector3(0, 1.0, 0), Vector3.ZERO)
 			KEY_T:
 				_throw_at_rim()
-			KEY_1, KEY_2, KEY_3:
+			KEY_1, KEY_2, KEY_3, KEY_4:
 				_start_round(key.keycode - KEY_1)
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:

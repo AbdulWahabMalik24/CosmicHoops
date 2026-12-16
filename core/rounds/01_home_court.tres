@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 name = "Home Court"
-duration = 60.0
+duration = 45.0
 gravity_scale = 1.0
 hoop_motion = "none"
 alien_score = 6
