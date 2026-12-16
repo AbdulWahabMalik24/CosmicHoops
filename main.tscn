@@ -1,35 +1,35 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://e5c5a2bul5d4"]
 
 [ext_resource type="PackedScene" uid="uid://bmvusajkxhnvf" path="res://root.tscn" id="1_root"]
-[ext_resource type="Script" path="res://main.gd" id="2_main"]
+[ext_resource type="Script" uid="uid://ci7fheq1q0e05" path="res://main.gd" id="2_main"]
 [ext_resource type="PackedScene" path="res://world/world.tscn" id="3_world"]
 [ext_resource type="PackedScene" path="res://player/player_rig.tscn" id="4_rig"]
 [ext_resource type="PackedScene" path="res://world/ui/laser_pointer.tscn" id="5_laser"]
-[ext_resource type="Script" path="res://player/debug/perf_monitor.gd" id="6_perf"]
+[ext_resource type="Script" uid="uid://bh2yt7q4bs4sl" path="res://player/debug/perf_monitor.gd" id="6_perf"]
 [ext_resource type="PackedScene" path="res://core/core.tscn" id="7_core"]
 [ext_resource type="PackedScene" path="res://core/grab/go_go_hand.tscn" id="8_gogo"]
 
-[node name="Root" instance=ExtResource("1_root")]
+[node name="Root" unique_id=1086608413 instance=ExtResource("1_root")]
 script = ExtResource("2_main")
 
-[node name="LaserPointer" parent="XROrigin3D/LeftHand" index="2" instance=ExtResource("5_laser")]
+[node name="LaserPointer" parent="XROrigin3D/LeftHand" parent_id_path=PackedInt32Array(319305643) index="2" unique_id=1683318276 instance=ExtResource("5_laser")]
 
-[node name="LaserPointer" parent="XROrigin3D/RightHand" index="2" instance=ExtResource("5_laser")]
+[node name="GoGoHand" parent="XROrigin3D/LeftHand" parent_id_path=PackedInt32Array(319305643) index="3" unique_id=2091409122 instance=ExtResource("8_gogo")]
 
-[node name="GoGoHand" parent="XROrigin3D/LeftHand" index="3" instance=ExtResource("8_gogo")]
+[node name="LaserPointer" parent="XROrigin3D/RightHand" parent_id_path=PackedInt32Array(1137880696) index="2" unique_id=1740482016 instance=ExtResource("5_laser")]
 
-[node name="GoGoHand" parent="XROrigin3D/RightHand" index="3" instance=ExtResource("8_gogo")]
+[node name="GoGoHand" parent="XROrigin3D/RightHand" parent_id_path=PackedInt32Array(1137880696) index="3" unique_id=135363255 instance=ExtResource("8_gogo")]
 
-[node name="World" parent="." index="1" instance=ExtResource("3_world")]
+[node name="World" parent="." index="1" unique_id=1900221961 instance=ExtResource("3_world")]
 
-[node name="PlayerRig" parent="." index="2" node_paths=PackedStringArray("origin", "camera", "left_hand", "right_hand") instance=ExtResource("4_rig")]
+[node name="PlayerRig" parent="." index="2" unique_id=1699371999 node_paths=PackedStringArray("origin", "camera", "left_hand", "right_hand") instance=ExtResource("4_rig")]
 origin = NodePath("../XROrigin3D")
 camera = NodePath("../XROrigin3D/XRCamera3D")
 left_hand = NodePath("../XROrigin3D/LeftHand")
 right_hand = NodePath("../XROrigin3D/RightHand")
 
-[node name="PerfMonitor" type="Node" parent="." index="3" node_paths=PackedStringArray("hand")]
+[node name="PerfMonitor" type="Node" parent="." index="3" unique_id=2097924450 node_paths=PackedStringArray("hand")]
 script = ExtResource("6_perf")
 hand = NodePath("../XROrigin3D/LeftHand")
 
-[node name="Core" parent="." index="4" instance=ExtResource("7_core")]
+[node name="Core" parent="." index="4" unique_id=1792606688 instance=ExtResource("7_core")]
