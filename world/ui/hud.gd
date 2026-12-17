@@ -55,8 +55,17 @@ func _ready() -> void:
 		var hoop := get_node_or_null(hoop_path)
 		if hoop:
 			hoop.connect(&"basket_scored", func(): set_score(score + 1))
-	set_time(60)
+	_duration = _first_round_seconds(gm)
+	set_time(_duration)
 	set_score(0)
+
+
+## Idle clock: the first round's length from the GameManager, so it matches the real rounds (45 s now).
+func _first_round_seconds(gm: Node) -> float:
+	var rounds: Array = gm.get(&"rounds") if gm and &"rounds" in gm else []
+	if rounds.is_empty():
+		return 45.0
+	return float(WorldUtil.config_field(rounds[0], "duration", 45.0))
 
 
 func on_round_started(config: Variant) -> void:

@@ -159,6 +159,11 @@ func _run() -> void:
 	var expected := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(70.0))
 	check(AimAssist.flat_angle(miss_dir, expected) < 2.0, "the unlocked shot goes where you point")
 
+	# ---- 3c. Frozen balls teleport -------------------------------------------------------------------
+	# With the kinematic freeze mode, Jolt swept a held ball from the hand back to the rack on the next
+	# physics step (at the buzzer, say) and smacked any ball in its path at ~40 m/s. Static teleports.
+	check(rack.balls.all(func(b: Basketball) -> bool: return b.freeze_mode == RigidBody3D.FREEZE_MODE_STATIC), "frozen balls use the static freeze mode (they teleport, never sweep into other balls)")
+
 	# ---- 4. Grip throws (no trigger) ------------------------------------------------------------------
 	hand.set_process(false)  # feed the hand's motion directly
 	rig.place_at(Vector3.ZERO, Vector3(0, 0, -1))

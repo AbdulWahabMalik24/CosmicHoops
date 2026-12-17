@@ -2,7 +2,7 @@
 
 A short, arcade-style **VR basketball game set in space** for the Meta Quest. You get 45 seconds per round to score as many baskets as you can, and every round changes the challenge (low gravity, a drifting hoop, an asteroid field) so you have to adjust each shot.
 
-> **Status: pre-alpha, MVP in progress.** Target: a playable MVP on **Wed, Dec 16, 2026**. Anything marked *planned* below is not built yet. The full plan is in the Product Requirements Document (PRD).
+> **Status: MVP complete (Dec 16, 2026).** Every must-have and should-have in the checklist is built and covered by headless tests. The last open item is the on-device check: 72 FPS on Quest 2 and three clean sessions. The full plan is in the Product Requirements Document (PRD).
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ A short, arcade-style **VR basketball game set in space** for the Meta Quest. Yo
 
 - [The game](#the-game)
 - [MVP checklist](#mvp-checklist)
-- [Controls](#controls-planned)
+- [Controls](#controls)
 - [Getting started](#getting-started)
 - [Building for Quest](#building-for-quest)
 - [Project structure](#project-structure)
@@ -46,7 +46,7 @@ A session is four rounds of 45 seconds, about 4 minutes in total:
 
 - 1 point per basket. A basket counts only when the ball passes down through the hoop and is not being held.
 - A rack holds 6 balls. Thrown balls return to the rack on their own, so you never run out.
-- A scripted "alien score to beat" is shown each round (*planned, should have*). There is no AI opponent in the MVP.
+- A scripted "alien score to beat" is shown on the HUD each round (6, 8, 7 and 5), and the round summary says whether you beat it. There is no AI opponent.
 
 ## MVP checklist
 
@@ -69,9 +69,10 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
 **Hoop, scoring and challenges (Will)**
 
-- [ ] Hoop with rim, backboard and two scoring sensors
-- [ ] Per-round gravity modifier
-- [ ] Moving hoop (*should have*)
+- [x] Hoop with rim, backboard and two scoring sensors
+- [x] Per-round gravity modifier
+- [x] Moving hoop (*should have*)
+- [x] Asteroid Field round: rocks fly between you and the hoop, and balls bounce off them (added Dec 16)
 
 **Player and locomotion (Abdul)** (built and tested headless; on-device check pending, see `player/README.md`)
 
@@ -83,18 +84,18 @@ Updated as we go. Full requirement IDs and acceptance criteria are in the PRD.
 
 **UI, environment and audio (Will)**
 
-- [ ] Start screen, in-world HUD (timer, score, round), summary and final screens
-- [ ] Laser pointer for menus
-- [ ] Space environment, sound effects, ambient loop (*should have*)
+- [x] Start screen, in-world HUD (timer, score, round), summary and final screens, controls panel
+- [x] Laser pointer for menus
+- [x] Space environment, sound effects, ambient loop (*should have*)
 
 **Build and quality (Abdul)**
 
-- [ ] One "Cosmic Hoops" export preset and APK (preset done; first APK not built yet)
+- [x] One "Cosmic Hoops" export preset and APK (built and sideloaded with SideQuest)
 - [x] Frame-time capture (`[PERF]` lines in `adb logcat`, see `player/README.md`)
-- [x] Headless tests for state, scoring, rounds, ball rules (`tests/test_game_loop.gd`)
+- [x] Headless tests for state, scoring, rounds, ball rules, shots and controls (4 suites, see [Testing](#testing))
 - [ ] 72 FPS on Quest 2 and three clean on-device sessions
 
-## Controls (planned)
+## Controls
 
 One input map for the whole game. The **trigger** grabs and throws (and clicks menu buttons); the **grip** aims shots and teleports. The button names are settings (`grab_action` / `aim_action` on `GoGoHand`, `teleport_action` on `PlayerRig`).
 
@@ -239,4 +240,4 @@ This split is a proposal. Swap freely, but keep each area with one owner.
 - **Godot OpenXR Vendors plugin** (`addons/godotopenxrvendors`): https://github.com/GodotVR/godot_openxr_vendors (licenses are inside the addon folder).
 - **Course starter project:** `root.tscn`, `xr_origin_3d.gd`, `openxr_action_map.tres` and the render-model utility script, unmodified.
 - **Our earlier coursework:** grab/throw, hoop scoring, teleport and smooth-movement code is reused from our Assignment 3 and Assignment 4 work.
-- All models are Godot primitives, all materials are flat colours, and the text uses Godot's default font. Add any sound files or other assets here, with a source link, as they are added.
+- All models are Godot primitives with flat colours or our own shaders. Sound effects are generated in code (`world/audio/synth.gd`), so there are no audio files to credit. Text uses the system font (Segoe UI on Windows, Roboto on Quest), falling back to Godot's default font.

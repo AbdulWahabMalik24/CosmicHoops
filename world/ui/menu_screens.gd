@@ -85,7 +85,7 @@ func on_round_started(config: Variant) -> void:
 
 func show_start() -> void:
 	_show(Screen.START, _session_text(), "COSMIC HOOPS", "START")
-	_body.text = "Score as many baskets as you can.\nGrip to grab, let go to throw. Hold the trigger to aim."
+	_body.text = "Score as many baskets as you can.\nTrigger to grab, let go to throw. Hold the grip to aim."
 	_body.position.y = 0.03
 	_controls_button.visible = true
 	_controls_button.enabled = true
