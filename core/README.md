@@ -15,7 +15,7 @@ godot --headless --path . -s tests/test_aim_assist.gd
 |---|---|
 | `game_manager.gd` / `.tscn` | The `GameManager` autoload (registered in `project.godot`). State machine, timer, score, pause, best score |
 | `round_config.gd` | `RoundConfig` resource: `name`, `duration`, `gravity_scale`, `hoop_motion` (`"none"` / `"slide"`), `wind`, `alien_score` |
-| `rounds/01_home_court.tres` … `03_drifting_hoop.tres` | The three rounds. Listed in `game_manager.tscn` → `rounds` |
+| `rounds/01_home_court.tres` … `04_asteroid_field.tres` | The four rounds. Listed in `game_manager.tscn` → `rounds` |
 | `core.tscn` / `core.gd` | Instanced in `main.tscn`. Attaches to the GameManager and owns the rack, the countdown and the pause menu |
 | `ball/basketball.gd` | `Basketball` (RigidBody3D). Grab, release, return rules |
 | `ball/ball_rack.gd` | `BallRack`. Builds the shelf and 6 balls, each with a home slot |
@@ -27,8 +27,8 @@ godot --headless --path . -s tests/test_aim_assist.gd
 ## The round loop
 
 ```
-MENU --start_session()--> COUNTDOWN (3, 2, 1, GO) --> PLAYING (60 s) --> ROUND_SUMMARY --next_round()--> COUNTDOWN ...
-                                                                    \--> FINAL (after round 3) --restart()--> COUNTDOWN (round 1)
+MENU --start_session()--> COUNTDOWN (3, 2, 1, GO) --> PLAYING (45 s) --> ROUND_SUMMARY --next_round()--> COUNTDOWN ...
+                                                                    \--> FINAL (after round 4) --restart()--> COUNTDOWN (round 1)
 ```
 
 - **Round start** (`on_round_starting`): all balls go back to the rack, the player is put on the shooting spot facing the hoop, movement is on.
@@ -76,6 +76,7 @@ The GameManager only runs sessions while `core.tscn` is in the scene (`attach`).
 - **Aimed shots** (grip) lock onto the hoop when you point within 35 degrees of it (seen from above). A locked shot always goes in: it flies a high arc that drops into the rim at 52 degrees, allowing for the round's gravity (Moon Shot), wind, and where the sliding hoop will be when the ball arrives (`Hoop.predicted_rim_position`). Pointing further away throws the same arc where you point, and misses.
 - **Swing throws** (let go of the trigger) at least 1.2 m/s and within 35 degrees of the hoop are assisted. Within about 17 degrees they become a clean shot; between 17 and 35 degrees the help fades out, so a wild throw still misses. Drops and gentle hand-offs are left alone.
 - Tune it in `go_go_settings.tres`: `aim_assist` (0 = off, 1 = full), `assist_cone_degrees`, `aim_lock`, `entry_degrees`.
+- Frozen balls (in the rack or a hand) use the static freeze mode. With kinematic, Jolt swept a held ball back to the rack on the next step and smacked any ball in its path at about 40 m/s.
 - Releases always start from the virtual hand. Jolt can report a frozen ball one physics step behind (just after a grab, still in the rack), and `Basketball.release()` places the ball before unfreezing it.
 
 ## Answers to Will's contract questions (`world/README.md`)

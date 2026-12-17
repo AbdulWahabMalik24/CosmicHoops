@@ -38,7 +38,10 @@ func _ready() -> void:
 	linear_damp = 0.0  # no air drag: it made long shots fall short in Assignment 3
 	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	angular_damp = 0.3
-	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	# Frozen balls (in the rack or in a hand) are STATIC, not kinematic. Jolt moves a kinematic body by
+	# sweeping it to its new position on the next step, so a held ball sent back to the rack (at the
+	# buzzer, say) smacked any ball in its path at about 40 m/s. A static body just teleports.
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	var bounce := PhysicsMaterial.new()
 	bounce.bounce = 0.6
 	bounce.friction = 0.8

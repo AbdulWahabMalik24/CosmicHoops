@@ -5,7 +5,7 @@ Hoop, scoring, round challenges, UI, space scenery and audio. Everything is buil
 ## Try it now (no headset, no GameManager needed)
 
 1. Open `res://world/dev/world_sandbox.tscn` and press **F6**.
-2. Click **START** on the menu to run a fake 3-round session (60 s each, with summary and final screens).
+2. Click **START** on the menu to run a fake 4-round session (45 s each, with summary and final screens).
 3. **Space** drops a ball through the hoop and **T** throws one from the shooting spot. **1 / 2 / 3** jump to each round's rules (normal, low gravity, drifting hoop).
 4. Run the scoring test: `godot --headless --path . -s tests/test_basket_detector.gd`
 
