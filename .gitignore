@@ -8,3 +8,5 @@
 *.apk
 *.aab
 *.idsig
+
+Claude outputs/
